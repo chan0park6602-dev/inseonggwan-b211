@@ -20,7 +20,7 @@
 1. [Firebase 콘솔](https://console.firebase.google.com)에서 새 프로젝트를 만든다. (일루민 프로젝트와 따로 만든다. 같이 쓰면 데이터가 섞인다.)
 2. Authentication → 로그인 방법 → **Google** 사용 설정.
 3. Authentication → 설정 → 승인된 도메인에 `chan0park6602-dev.github.io` 추가.
-4. Firestore Database 만들기(프로덕션 모드) → 규칙 탭에 `firestore.rules` 내용을 붙여 넣고 게시. `OWNER_EMAIL_HERE`는 소유자 구글 이메일(소문자)로 바꾼다.
+4. Firestore Database 만들기(프로덕션 모드) → 규칙 탭에 `firestore.rules` 내용을 붙여 넣고 게시.
 5. 프로젝트 설정 → 일반 → 내 앱 → 웹 앱 추가 → 나오는 값을 `config.js`의 `firebase`에 넣고, `ownerEmails`에 소유자 구글 이메일을 넣는다.
 6. 이 저장소 Settings → Pages → Branch를 `main` / `(root)`로 저장.
 7. 사이트를 열어 소유자 구글 계정으로 로그인하고 이름·전화번호를 적는다. 이후 다른 멘토가 가입하면 관리자 → 계정 관리에서 승인한다.

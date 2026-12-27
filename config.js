@@ -10,5 +10,5 @@ window.B211_FIREBASE = {
     messagingSenderId: "292942721801",
     appId: "1:292942721801:web:665cf1954932be93d499d8"
   },
-  ownerEmails: []
+  ownerEmails: ["chan0park6602@gmail.com"]
 };
