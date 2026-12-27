@@ -1,14 +1,26 @@
 # 인성관B211
 
-인성관B211 학원의 내부 행정 사이트입니다. 학생 프로필, 자기소개서, 출석부, 개별문항, 피드백지, 합격 현황, 통계, 관리자 화면이 한 페이지(`index.html`)에 들어 있습니다.
+인성관B211 학원의 멘토 전용 행정 사이트입니다 (GitHub Pages + Firebase).
+주소: https://chan0park6602-dev.github.io/inseonggwan-b211/
 
-## 실제 사용
+- `index.html` 화면 전체
+- `config.js` Firebase 연결 값과 소유자 이메일
+- `fb.js` Firebase 연결부 (자동 생성 파일, 직접 고치지 않기)
+- `firestore.rules` 저장소 권한 규칙 (Firebase 콘솔에 붙여 넣는 내용)
+- `fonts/`, `icons/`, `og.png`, `manifest.webmanifest`, `sw.js` 글꼴·아이콘·홈 화면 앱 설정
+- `xlsx.js`, `pdf.js` 엑셀·PDF 처리
+- `NOTES.md` 구조와 편집 안내
 
-이 사이트는 Claude 아티팩트로 운영합니다. 로그인과 모든 데이터 저장은 아티팩트의 저장소를 쓰기 때문에, 이 저장소의 파일을 GitHub Pages 등 다른 곳에서 열면 화면은 뜨지만 로그인과 저장은 되지 않습니다. 이 저장소는 코드 보관과 변경 이력 관리용입니다.
+가입과 로그인은 구글 계정으로만 합니다. 가입한 뒤 소유자·관리자가 승인해야 들어갈 수 있습니다.
 
-## 파일
+학생 정보는 Firebase에만 있고 이 저장소에는 없습니다. 백업 파일(.json)이나 학생 자료를 이 저장소에 올리지 마세요.
 
-- `index.html` — 페이지 전체(HTML · CSS · 스크립트)
-- `fonts/` — 화면 글꼴(Paperlogy)과 피드백지 PDF용 글꼴
-- `xlsx.js`, `pdf.js` — 엑셀·PDF 처리 라이브러리
-- `NOTES.md` — 구조와 편집 안내
+## 처음 한 번 해야 하는 설정
+
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 새 프로젝트를 만든다. (일루민 프로젝트와 따로 만든다. 같이 쓰면 데이터가 섞인다.)
+2. Authentication → 로그인 방법 → **Google** 사용 설정.
+3. Authentication → 설정 → 승인된 도메인에 `chan0park6602-dev.github.io` 추가.
+4. Firestore Database 만들기(프로덕션 모드) → 규칙 탭에 `firestore.rules` 내용을 붙여 넣고 게시. `OWNER_EMAIL_HERE`는 소유자 구글 이메일(소문자)로 바꾼다.
+5. 프로젝트 설정 → 일반 → 내 앱 → 웹 앱 추가 → 나오는 값을 `config.js`의 `firebase`에 넣고, `ownerEmails`에 소유자 구글 이메일을 넣는다.
+6. 이 저장소 Settings → Pages → Branch를 `main` / `(root)`로 저장.
+7. 사이트를 열어 소유자 구글 계정으로 로그인하고 이름·전화번호를 적는다. 이후 다른 멘토가 가입하면 관리자 → 계정 관리에서 승인한다.

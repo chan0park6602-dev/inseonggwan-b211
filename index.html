@@ -4,7 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>인성관B211</title>
-<meta name="claude:search" content="인성관B211 학원의 내부 행정 사이트. 학생 이름을 검색해 프로필, 자기소개서, 출석, 개별문항, 피드백지, 합격 여부를 보고 고치며, 출석부와 통계, 명단 일괄 입력, 관리자 화면이 있다. 흰 바탕에 검정 글자와 파란 강조색, 굵고 큰 제목, 크게 둥근 카드와 알약 모양 버튼으로 된 학원 관리 프로그램이다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="인성관B211">
+<meta property="og:title" content="인성관B211">
+<meta property="og:description" content="인성관B211 멘토 전용 사이트">
+<meta property="og:url" content="https://chan0park6602-dev.github.io/inseonggwan-b211/">
+<meta property="og:image" content="https://chan0park6602-dev.github.io/inseonggwan-b211/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="인성관B211 멘토 전용 사이트">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B211">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script src="config.js"></script>
+<script>window.B211_UNSET=!(window.B211_FIREBASE&&window.B211_FIREBASE.firebase&&window.B211_FIREBASE.firebase.apiKey);</script>
+<script src="fb.js" defer></script>
 <style>
 @font-face{font-family:Paperlogy;font-weight:300;font-display:swap;src:url(fonts/Paperlogy-300.woff2) format("woff2")}
 @font-face{font-family:Paperlogy;font-weight:400;font-display:swap;src:url(fonts/Paperlogy-400.woff2) format("woff2")}
@@ -114,6 +136,8 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 }
 .trx summary{cursor:pointer;color:var(--muted)}.trx[open] summary{color:var(--ink)}
 .sm-sel{height:28px;width:auto;max-width:220px;font-size:12px;padding:0 6px}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff!important;border-color:#dfe3ea!important;color:#1f1f1f!important;font-weight:500}.gbtn:hover{background:#f6f7fa!important}.gbtn .g{display:grid;place-items:center;line-height:0}.keep{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;margin-top:-4px}.keep input{width:17px;height:17px;margin:0;accent-color:var(--acc);cursor:pointer}.keep small{margin-left:auto;font-size:12px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .notice{flex:none;padding:8px 20px;border-bottom:1px solid var(--line);color:var(--warn);font-weight:500;background:var(--panel)}
 </style>
 <div class="app">
@@ -147,7 +171,6 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
       <div class="top-right">
         <button class="sbtn" id="sbtn" type="button" aria-label="검색"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500l3 3"/></svg></button>
         <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500l3 3"/></svg><input id="gsearch" type="search" placeholder="이름·전화번호·출신중 검색" autocomplete="off" aria-label="학생 이름 검색"><kbd>/</kbd></label>
-        <claude-people></claude-people><claude-share></claude-share>
         <details class="mme" id="mme"><summary aria-label="내 계정"><span class="avatar" id="mmeAv">?</span></summary><div class="mpop"><b id="mmeName">로그인 전</b><small id="mmeRole">멘토</small><button class="btn sm" id="mmeOut" type="button">로그아웃</button></div></details>
       </div>
     </header>
@@ -1022,12 +1045,9 @@ a.hub-card:hover{box-shadow:0 0 0 1px var(--ink)}a.hub-card:focus-visible{outlin
 </style>
 <!--
   인성관B211 — 편집 안내 (다음에 이 페이지를 고치는 사람·Claude에게)
-  · 이 페이지는 "일루민스터디 통합행정시스템"과 같은 기능을 하되 디자인만 새로 입힌 것이다. 기능 코드(<script>)는 같은 구조다.
+  · GitHub Pages + Firebase로 돌아간다. 구조와 설정 방법은 저장소의 NOTES.md, README.md에 있다.
   · 화면 디자인은 아래 <style id="b211-design"> 한 블록이 정한다. 색·글자·둥글기는 그 블록 맨 위 :root 토큰을 고치면 된다.
-  · 로고는 그림이 아니라 글자다(.logo::before / ::after). 이름을 바꾸려면 그 두 줄과 <title>을 고친다.
-  · 글꼴 파일은 fonts/Paperlogy-300~800.woff2, 엑셀·PDF 처리는 xlsx.js·pdf.js (같은 아티팩트의 파일).
-  · 데이터는 이 아티팩트의 저장소(db)에 있다. 페이지를 다시 게시해도 데이터는 그대로다.
-  · 더 자세한 내용은 같은 아티팩트의 NOTES.md 파일에 있다.
+  · 로고는 그림이 아니라 글자다(.logo::before / ::after).
 -->
 <style id="b211-design">
 /* =====================================================================
@@ -1224,7 +1244,7 @@ a.hub-card:hover{box-shadow:none;background:var(--acc)}
   font-size:clamp(120px,26vw,420px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--acc);white-space:nowrap}
 .home-in.center{align-items:flex-start;justify-content:flex-end;padding:clamp(24px,7vh,80px) clamp(20px,7vw,120px) 30vh}
 .home-card{width:min(440px,100%);align-items:stretch}
-.home-logo{text-align:left;margin-bottom:26px}
+.home-logo{text-align:left;margin:0 0 28px;line-height:1}
 .home-logo .logo{font-size:clamp(40px,5.4vw,64px)}
 .home-sub{margin:12px 0 26px;padding:0;font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink)}
 #join .panel{border:0;border-radius:var(--r-xl);background:#000;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
@@ -1305,6 +1325,10 @@ a.hub-card:hover{box-shadow:none;background:var(--acc)}
   .hub-t{font-size:25px}
   .dd-n{font-size:44px}
 }
+/* 구글 로그인 버튼, 로그인 상태 유지 */
+#join .panel .btn.gbtn{font-weight:600}
+#join .keep{color:#fff;margin-top:0}
+#join .or{color:rgba(255,255,255,.55)}#join .or::before,#join .or::after{background:rgba(255,255,255,.25)}
 </style>
     <main id="main"><div class="page"><p class="muted">불러오는 중…</p></div></main>
   </div>
@@ -1342,8 +1366,8 @@ function h(tag, props, ...kids) {
   return e;
 }
 const ls = {
-  get(k, d) { try { const v = localStorage.getItem('illumine.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('illumine.' + k, JSON.stringify(v)); } catch {} }
+  get(k, d) { try { const v = localStorage.getItem('b211.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('b211.' + k, JSON.stringify(v)); } catch {} }
 };
 const DAYS = '일월화수목금토';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -1356,14 +1380,14 @@ const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), qrev: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), resets: {}, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), qrev: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
 };
 const stu = id => st.students.find(s => s.id === id);
 const nm = s => [s.name, s.num && h('span', { class: 'muted small num', style: 'margin-left:5px;font-weight:400' }, s.num)];
-const myMentor = () => st.uid ? st.mentorDocs.find(m => m.id === st.uid) : null;
+const myMentor = () => st.uid ? (st.mentorDocs.find(m => m.id === st.uid) || (st.selfDoc && Object.assign({ id: st.uid }, st.selfDoc))) : null;
 const resLabel = s => { const v = s.rf || rsSub(s.id); return v ? '최종 ' + v : ''; };
 const resClass = t => t.includes('불합격') ? 'bad' : t.includes('예비') ? 'warn' : t.includes('합격') ? 'ok' : '';
 const mentors = () => [...new Set([...(st.config.mentors || []), ...st.mentorDocs.map(m => m.name), ...st.students.map(s => s.mentor)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -1377,7 +1401,7 @@ async function write(p, okMsg) {
   try { await p(); if (okMsg) toast(okMsg); return true; }
   catch (e) {
     const c = e && e.code;
-    toast(c === 'invalid_argument' ? '저장 권한이 없어요. 편집자로 초대받았는지 확인해 주세요' : c === 'quota_exceeded' ? '저장 공간이 가득 찼어요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    toast(c === 'permission-denied' ? '권한이 없어요. 관리자 승인 상태를 확인해 주세요' : c === 'unavailable' ? '인터넷 연결을 확인해 주세요' : c === 'quota_exceeded' ? '저장 공간이 가득 찼어요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
     return false;
   }
 }
@@ -1426,19 +1450,22 @@ const FEATS = [
 ];
 function gateCheck() {
   if (!gateKnown()) return;
+  if (st.goDash && signedIn()) { st.goDash = false; if (location.hash !== '#hub') { location.hash = '#hub'; return; } }
   if (st.gateWait) route();
   else if (!location.hash && signedIn()) location.replace('#hub');
   else if (st.view !== 'home' && (!signedIn() || (st.view === 'manage' && !isAdmin()))) route();
 }
-const gateKnown = () => st.noDb || (!!st.loaded.mentors && !!st.loaded.admins && st.uidDone);
-/* 관리자 명단(admins/list)은 저장소 규칙으로 소유자 계정만 고칠 수 있다 */
-const isAdminId = id => !!id && (id === st.ownerId || st.adminIds.has(id));
-const isOut = id => st.outIds.has(id) && id !== st.ownerId && !(st.isOwner && id === st.uid);
-const signedIn = () => !!st.authed && !!myMentor() && !isOut(st.uid);
-const isAdmin = () => signedIn() && (st.isOwner || isAdminId(st.uid));
-const isExec = () => signedIn() && st.isOwner;
+const gateKnown = () => st.noDb || (st.uidDone && (!st.fbUser || (!!st.loaded.admins && !!st.loaded.self)));
+/* 관리자 명단(admins/list: 승인·관리자·탈퇴)은 저장소 규칙으로 소유자 계정만 고칠 수 있다 */
+const isAdminId = id => !!id && st.adminIds.has(id);
+const isOut = id => st.outIds.has(id) && !(st.isOwner && id === st.uid);
+const approved = () => !!st.fbUser && (st.isOwner || (st.approvedIds.has(st.uid) && !isOut(st.uid)));
+const signedIn = () => approved() && !!myMentor();
+/* 경영진: admins/execs. 경영진 본인과 소유자에게만 보이고, 다른 사람에게는 일반 멘토처럼 보인다 */
+const isExecId = id => !!id && st.execIds.has(id);
+const isExec = () => signedIn() && (st.isOwner || isExecId(st.uid));
+const isAdmin = () => signedIn() && (st.isOwner || isAdminId(st.uid) || isExecId(st.uid));
 const mref = id => st.db.doc('mentors/' + id);
-const newHash = async pw => { const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 150000; return { salt, iter, hash: await pwHash(pw, salt, iter), at: new Date().toISOString() }; };
 const blankJoin = () => ({ name: '', phone: '', email: '', pw: '', pw2: '' });
 function pwMsg() {
   const el = $('#j-pwmsg'), d = st.jDraft; if (!el) return;
@@ -1447,80 +1474,72 @@ function pwMsg() {
   el.className = 'pwmsg ' + (diff ? 'bad' : 'ok');
 }
 const pwSame = () => { const d = st.jDraft; if (d.pw === d.pw2) return true; toast('비밀번호가 서로 달라요. 다시 확인해 주세요'); pwMsg(); const el = $('#j-pw2'); if (el) el.focus(); return false; };
-const hex = buf => Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
-async function pwHash(pw, saltHex, iter) {
-  const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+function authMsg(e) {
+  const c = (e && e.code) || '';
+  return ({
+    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요', 'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않아요', 'auth/user-not-found': '이메일 또는 비밀번호가 맞지 않아요',
+    'auth/invalid-login-credentials': '이메일 또는 비밀번호가 맞지 않아요', 'auth/email-already-in-use': '이미 가입된 이메일이에요. 로그인해 주세요',
+    'auth/weak-password': '비밀번호는 8자 이상으로 정해 주세요', 'auth/invalid-email': '이메일 주소를 확인해 주세요',
+    'auth/too-many-requests': '시도가 너무 많아요. 잠시 뒤 다시 해 주세요', 'auth/network-request-failed': '인터넷 연결을 확인해 주세요',
+    'auth/popup-blocked': '팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요', 'auth/unauthorized-domain': '이 주소에서는 구글 로그인이 아직 허용되지 않았어요. 관리자에게 알려 주세요',
+    'auth/operation-not-allowed': '이 로그인 방식이 아직 켜져 있지 않아요. 관리자에게 알려 주세요'
+  })[c] || ((c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') ? '' : '처리하지 못했어요 (' + (c || '오류') + ')');
 }
-/* 비밀번호는 원문을 저장하지 않고, 본인 계정만 읽는 칸(data/users/<내 id>)에 해시로만 둔다 */
-const authRef = () => st.db.doc('data/users/' + st.uid + '/auth');
-function canAuth() {
-  if (!gateKnown()) { toast('계정을 확인하고 있어요. 잠시 뒤 다시 눌러 주세요'); return false; }
-  if (!st.db || !st.uid) { toast('운영진이 초대한 Claude 계정으로 열어야 가입하고 로그인할 수 있어요'); return false; }
-  return true;
+const fail = e => { const m = authMsg(e); if (m) toast(m); };
+function signOut() { st.jDraft = blankJoin(); st.jMode = 'login'; window.fbx && window.fbx.signOut(); if (location.hash !== '#home') location.hash = '#home'; }
+async function saveProfile(name, phone, email, provider) {
+  const row = { name, phone, email: (email || '').toLowerCase(), joinedAt: (st.selfDoc && st.selfDoc.joinedAt) || new Date().toISOString(), provider };
+  if (!await write(() => mref(st.uid).set(row))) return false;
+  st.selfDoc = row; return true;
 }
-function signIn(name) { st.authed = true; ls.set('auth', st.uid); st.me = name; st.resetOK = false; showMe(); st.jDraft = blankJoin(); st.jMode = null; location.hash = '#hub'; }
-function signOut() { st.authed = false; ls.set('auth', ''); st.resetOK = false; showMe(); st.jDraft = blankJoin(); st.jMode = 'login'; if (location.hash !== '#home') location.hash = '#home'; else update(); }
+function checkProfile(d, needPw) {
+  const bad = (k, msg) => { toast(msg); const el = $('#j-' + k); if (el) el.focus(); return false; };
+  if (!d.name.trim()) return bad('name', '이름을 입력해 주세요');
+  if (d.phone.replace(/\D/g, '').length < 9) return bad('phone', '전화번호를 확인해 주세요');
+  if (!needPw) return true;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return bad('email', '이메일 주소를 확인해 주세요');
+  if (d.pw.length < 8) return bad('pw', '비밀번호는 8자 이상으로 정해 주세요');
+  return pwSame();
+}
 async function register() {
-  const d = st.jDraft, name = d.name.trim(), phone = d.phone.trim(), email = d.email.trim().toLowerCase(), pw = d.pw;
-  const bad = (k, msg) => { toast(msg); const el = $('#j-' + k); if (el) el.focus(); };
-  if (!name) return bad('name', '이름을 입력해 주세요');
-  if (phone.replace(/\D/g, '').length < 9) return bad('phone', '전화번호를 확인해 주세요');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('email', '이메일 주소를 확인해 주세요');
-  /* 회원가입은 구글 계정(Gmail) 주소로만 받는다. 주소 형식만 확인하며, 구글 로그인으로 본인 확인을 하는 것은 아니다 */
-  if (!/@(gmail|googlemail)\.com$/.test(email)) return bad('email', '구글 계정(@gmail.com) 이메일로만 가입할 수 있어요');
-  if (pw.length < 8) return bad('pw', '비밀번호는 8자 이상으로 정해 주세요');
-  if (!pwSame()) return;
-  if (!canAuth() || st.busy) return;
-  if (isOut(st.uid)) { toast('탈퇴 처리된 계정이에요. 관리자에게 문의해 주세요'); return; }
-  if (myMentor()) { toast('이미 가입한 계정이에요. 로그인해 주세요'); st.jMode = 'login'; home.update(); return; }
+  const d = st.jDraft; if (!checkProfile(d, true) || st.busy) return;
   st.busy = true;
   try {
-    const a = await newHash(pw), row = { name, phone, email, joinedAt: a.at, pwAt: a.at };
-    if (!await write(() => authRef().set(a))) return;
-    if (!await write(() => st.db.doc('mentors/' + st.uid).set(row), name + ' 멘토님, 가입했어요')) return;
-    st.mentorDocs = st.mentorDocs.filter(m => m.id !== st.uid).concat(Object.assign({ id: st.uid }, row));
-    signIn(name);
-  } catch { toast('가입하지 못했어요. 다시 시도해 주세요'); } finally { st.busy = false; }
+    toast('구글 계정으로만 가입할 수 있어요'); return;
+    const cred = await window.fbx.signUp(d.email.trim(), d.pw);
+    st.uid = cred.user.uid;
+    if (await saveProfile(d.name.trim(), d.phone.trim(), d.email.trim(), 'password')) {
+      if (window.fbx.isOwnerEmail(d.email)) { try { await window.fbx.verifyMail(); } catch {} }
+      st.goDash = true; st.jDraft = blankJoin(); toast(d.name.trim() + ' 멘토님, 가입했어요'); update();
+    }
+  } catch (e) { fail(e); } finally { st.busy = false; }
+}
+async function completeProfile() {
+  const d = st.jDraft; if (!checkProfile(d, false) || st.busy) return;
+  st.busy = true;
+  try { if (await saveProfile(d.name.trim(), d.phone.trim(), (st.fbUser && st.fbUser.email) || '', 'google')) { st.goDash = true; st.jDraft = blankJoin(); toast('가입 정보를 저장했어요'); update(); } }
+  finally { st.busy = false; }
 }
 async function login() {
-  const d = st.jDraft, email = d.email.trim().toLowerCase(), pw = d.pw;
-  if (!email || !pw) { toast('이메일과 비밀번호를 입력해 주세요'); return; }
-  if (!canAuth() || st.busy) return;
-  const me = myMentor();
-  if (!me) { toast('이 계정으로 가입한 기록이 없어요. 먼저 회원가입을 해 주세요'); return; }
-  if (isOut(st.uid)) { toast('탈퇴 처리된 계정이에요. 관리자에게 문의해 주세요'); return; }
-  st.busy = true;
-  try {
-    const fail = () => { toast('이메일 또는 비밀번호가 맞지 않아요'); d.pw = ''; const el = $('#j-pw'); if (el) { el.value = ''; el.focus(); } };
-    if ((me.email || '').toLowerCase() !== email) return fail();
-    const snap = await authRef().get(), a = snap.exists ? snap.data() : null;
-    /* 임시 비밀번호는 소유자만 쓸 수 있는 칸에 있고, 그 뒤에 본인이 비밀번호를 새로 정했으면 효력이 없다 */
-    const r = st.resets[st.uid];
-    if (r && r.hash && (!a || !a.at || a.at < r.at) && await pwHash(pw, r.salt, r.iter || 150000) === r.hash) {
-      st.resetOK = true; st.jMode = 'newpw'; st.jDraft = blankJoin(); home.update(); toast('임시 비밀번호를 확인했어요. 새 비밀번호를 정해 주세요'); return;
-    }
-    if (!a || !a.hash) { toast('등록된 비밀번호가 없어요. 관리자에게 재설정을 요청해 주세요'); return; }
-    if (await pwHash(pw, a.salt, a.iter || 150000) !== a.hash) return fail();
-    signIn(me.name);
-  } catch { toast('로그인하지 못했어요. 다시 시도해 주세요'); } finally { st.busy = false; }
+  const d = st.jDraft, email = d.email.trim();
+  if (!email || !d.pw) { toast('이메일과 비밀번호를 입력해 주세요'); return; }
+  if (st.busy) return; st.busy = true;
+  toast('구글 계정으로만 로그인할 수 있어요'); return;
+  try { await window.fbx.signIn(email, d.pw); st.goDash = true; st.jDraft = blankJoin(); }
+  catch (e) { fail(e); d.pw = ''; const el = $('#j-pw'); if (el) { el.value = ''; el.focus(); } }
+  finally { st.busy = false; }
 }
-async function setNewPw() {
-  const pw = st.jDraft.pw, me = myMentor();
-  if (!st.resetOK || !me) { st.jMode = 'login'; home.update(); return; }
-  if (pw.length < 8) { toast('비밀번호는 8자 이상으로 정해 주세요'); return; }
-  if (!pwSame()) return;
-  if (!canAuth() || st.busy) return;
-  st.busy = true;
-  try {
-    const a = await newHash(pw);
-    if (!await write(() => authRef().set(a))) return;
-    await write(() => mref(st.uid).update({ pwAt: a.at }), '새 비밀번호로 바꿨어요');
-    signIn(me.name);
-  } catch { toast('비밀번호를 바꾸지 못했어요. 다시 시도해 주세요'); } finally { st.busy = false; }
+async function googleLogin() {
+  if (st.busy) return; st.busy = true;
+  try { const r = await window.fbx.google(); st.goDash = true; const n = r.user.displayName || ''; st.jDraft = Object.assign(blankJoin(), { name: n }); }
+  catch (e) { fail(e); } finally { st.busy = false; }
 }
-const authHead = (t, sub) => h('div', { class: 'auth-h' }, h('h2', null, t), sub && h('p', null, sub));
+async function forgot() {
+  const email = st.jDraft.email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('가입한 이메일 주소를 입력해 주세요'); const el = $('#j-email'); if (el) el.focus(); return; }
+  try { await window.fbx.resetMail(email); toast('비밀번호 재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인해 주세요'); st.jMode = 'login'; home.update(); }
+  catch (e) { fail(e); }
+}
 const home = {
   mount() {
     $('#main').replaceChildren(h('div', { class: 'home' },
@@ -1532,38 +1551,40 @@ const home = {
   },
   update() {
     const box = $('#join'); if (!box) return;
-    const me = myMentor(), d = st.jDraft, mode = st.jMode || (me ? 'login' : 'join');
+    const me = myMentor(), d = st.jDraft, u = st.fbUser;
     const inp = (k, ph, type, ac) => h('input', { class: 'in', id: 'j-' + k, type: type || 'text', value: d[k], placeholder: ph, autocomplete: ac || 'off', oninput: e => { d[k] = e.target.value; if (k === 'pw' || k === 'pw2') pwMsg(); } });
-    const pw2 = () => [field('비밀번호 재확인', inp('pw2', '한 번 더 입력', 'password', 'new-password')), h('div', { id: 'j-pwmsg', class: 'pwmsg', role: 'alert' })];
     const go = m => () => { st.jMode = m; st.jDraft = Object.assign(blankJoin(), { email: d.email }); home.update(); };
-    if (signedIn()) {
-      box.replaceChildren(panel('로그인됨', null, h('div', { class: 'stack' },
-        h('div', null, h('b', { style: 'font-size:18px;font-weight:600' }, me.name + ' 멘토님'), h('div', { class: 'muted' }, me.email || '')),
-        h('div', { class: 'bar' }, h('a', { class: 'btn pri', href: '#dash' }, '시스템 들어가기'), h('button', { class: 'btn', type: 'button', onclick: signOut }, '로그아웃'))),
-        { foot: '등록한 이름으로 출석 체크, 출제, 피드백 기록이 남아요.' }));
-    } else if (mode === 'newpw' && st.resetOK && me) {
-      box.replaceChildren(panel('새 비밀번호 정하기', null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); setNewPw(); } },
-        h('p', { class: 'muted', style: 'margin:0' }, me.name + ' 멘토님, 앞으로 쓸 비밀번호를 정해 주세요.'),
-        field('새 비밀번호', inp('pw', '8자 이상', 'password', 'new-password')), pw2(),
-        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '비밀번호 바꾸고 들어가기'))),
-        { foot: '다른 곳에서 쓰지 않는 비밀번호로 정해 주세요.' }));
-    } else if (mode === 'login' || me) {
-      box.replaceChildren(panel(null, null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); login(); } },
-        authHead('로그인', '멘토 계정으로 들어가 주세요'),
-        field('이메일', inp('email', 'name@example.com', 'email', 'username')),
-        field('비밀번호', inp('pw', '비밀번호', 'password', 'current-password')),
-        h('button', { class: 'btn pri wide', type: 'submit' }, '로그인'),
-        h('p', { class: 'auth-alt' }, !me ? ['처음이신가요? ', h('button', { class: 'link', type: 'button', onclick: go('join') }, '회원가입')] : '비밀번호를 잊었으면 관리자에게 재설정을 요청해 주세요.'))));
-    } else {
-      box.replaceChildren(panel('신규 멘토 회원가입', null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); register(); } },
-        h('p', { class: 'muted', style: 'margin:0' }, '처음 들어온 멘토는 회원가입부터 해 주세요. 가입한 이름으로 출석 체크, 출제, 피드백 기록이 남습니다.'),
+    const authHead = (t, sub) => h('div', { class: 'auth-h' }, h('h2', null, t), sub && h('p', null, sub));
+    const gIcon = () => { const e = document.createElement('span'); e.className = 'g'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>'; return e; };
+    const gbtn = label => h('button', { class: 'btn gbtn wide', type: 'button', onclick: googleLogin }, gIcon(), label);
+    const out = h('button', { class: 'btn', type: 'button', onclick: signOut }, '로그아웃');
+    let p;
+    if (!st.uidDone) p = panel('확인 중', null, h('p', { class: 'muted', style: 'margin:0' }, '로그인 상태를 확인하고 있어요…'));
+    else if (u && !gateKnown()) p = panel('확인 중', null, h('p', { class: 'muted', style: 'margin:0' }, '계정 정보를 불러오고 있어요…'));
+    else if (u && signedIn()) p = panel('로그인됨', null, h('div', { class: 'stack' },
+        h('div', null, h('b', { style: 'font-size:18px;font-weight:600' }, me.name + ' 멘토님'), h('div', { class: 'muted' }, u.email || '')),
+        h('div', { class: 'bar' }, h('a', { class: 'btn pri', href: '#hub' }, '시스템 들어가기'), out)),
+      { foot: '등록한 이름으로 출석 체크, 출제, 피드백 기록이 남아요.' });
+    else if (u && window.fbx.isOwnerEmail(u.email) && !u.emailVerified) p = panel('이메일 인증 필요', null, h('div', { class: 'stack' },
+        h('p', { class: 'muted', style: 'margin:0' }, u.email + ' 로 보낸 인증 메일의 링크를 누른 뒤 아래 "인증했어요"를 눌러 주세요. 소유자 계정은 이메일 인증을 마쳐야 관리자 권한이 열려요.'),
+        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: async () => { await window.fbx.reloadUser(); location.reload(); } }, '인증했어요'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => { try { await window.fbx.verifyMail(); toast('인증 메일을 다시 보냈어요'); } catch (e) { fail(e); } } }, '인증 메일 다시 보내기'), out)));
+    else if (u && !me) p = panel('가입 정보 입력', null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); completeProfile(); } },
+        h('p', { class: 'muted', style: 'margin:0' }, (u.email || '구글 계정') + ' 으로 처음 들어왔어요. 실명과 전화번호를 적어 주세요. 이 이름이 작성자 이름으로 고정돼요.'),
         h('div', { class: 'grid2' }, field('이름', inp('name', '예: 홍길동', 'text', 'name')), field('전화번호', inp('phone', '010-0000-0000', 'tel', 'tel'))),
-        field('구글 계정 이메일', inp('email', 'name@gmail.com', 'email', 'username')),
-        h('div', { class: 'grid2' }, field('비밀번호', inp('pw', '8자 이상', 'password', 'new-password')), field('비밀번호 재확인', inp('pw2', '한 번 더 입력', 'password', 'new-password'))),
-        h('div', { id: 'j-pwmsg', class: 'pwmsg', role: 'alert' }),
-        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '회원가입'), h('button', { class: 'btn', type: 'button', onclick: go('login') }, '이미 가입했어요'))),
-        { foot: '운영진이 초대한 Claude 계정에서, 구글 계정(@gmail.com) 이메일로만 가입할 수 있어요. 가입한 이름은 작성자 이름으로 고정되니 실명으로 적어 주세요.' }));
-    }
+        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '가입하기'), out)));
+    else if (u && isOut(st.uid)) p = panel('이용할 수 없는 계정', null, h('div', { class: 'stack' },
+        h('p', { class: 'muted', style: 'margin:0' }, '탈퇴 처리된 계정이에요. 다시 이용하려면 관리자에게 문의해 주세요.'), h('div', { class: 'bar' }, out)));
+    else if (u) p = panel('승인 대기 중', null, h('div', { class: 'stack' },
+        h('div', null, h('b', { style: 'font-size:18px;font-weight:600' }, me.name + ' 멘토님'), h('div', { class: 'muted' }, u.email || '')),
+        h('p', { class: 'muted', style: 'margin:0' }, '가입은 끝났어요. 관리자가 승인하면 이 화면이 바로 바뀌어요.'), h('div', { class: 'bar' }, out)));
+    else p = panel(null, null, h('div', { class: 'stack' },
+        authHead('로그인', '구글 계정으로 들어가 주세요'),
+        gbtn('Google 계정으로 시작하기'),
+        h('label', { class: 'keep' }, h('input', { type: 'checkbox', id: 'j-keep', checked: !window.fbx || !window.fbx.keep || window.fbx.keep(), onchange: e => { window.fbx && window.fbx.remember && window.fbx.remember(e.target.checked); } }),
+          h('span', null, '로그인 상태 유지'), h('small', { class: 'muted' }, '공용 컴퓨터에서는 꺼 주세요'))),
+      { foot: '가입과 로그인은 구글 계정으로만 할 수 있어요. 처음이면 이름과 전화번호를 적은 뒤 관리자 승인을 기다려 주세요.' });
+    box.replaceChildren(p);
     pwMsg();
   }
 };
@@ -1906,7 +1927,7 @@ async function recStart(x, s) {
   catch (e) {
     const framed = window.top !== window.self;
     toast(e && e.name === 'NotFoundError' ? '마이크를 찾지 못했어요. 마이크가 연결돼 있는지 확인해 주세요'
-      : framed ? '이 화면에서는 마이크를 쓸 수 없어요. 휴대폰 녹음 앱 같은 다른 방법으로 녹음해 주세요'
+      : framed ? '이 화면에서는 마이크를 쓸 수 없어요. 사이트를 새 창으로 열어 녹음해 주세요'
       : '마이크 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 → 마이크를 허용으로 바꿔 주세요'); return;
   }
   const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -2076,7 +2097,7 @@ const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] != null).map(k =>
 function sheetState(id) { const x = st.sheets.get(id); if (!x) return '미작성'; const n = SHEET_KEYS.filter(k => (x[k] || '').trim()).length; return n === SHEET_KEYS.length ? '완료' : n ? '일부' : '미작성'; }
 /* 파일 저장: Claude 앱에서는 downloads 기능으로, 일반 사이트에서는 바로 내려받기 */
 async function saveFile(filename, data) {
-  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch { dl = null; }
+  const dl = null;
   if (dl) {
     try { await dl.save({ filename, data: data instanceof Blob ? data : new Blob([data]) }); return true; }
     catch (e) { const c = e && e.code; if (c === 'declined') toast('저장을 취소했어요'); else if (c === 'rate_limited') toast('잠시 뒤 다시 눌러 주세요'); else if (c === 'host_unavailable') toast('이 앱에서는 파일을 저장할 수 없어요. 컴퓨터 브라우저에서 열어 주세요'); else toast('파일을 저장하지 못했어요'); return false; }
@@ -2357,7 +2378,7 @@ const students = {
     const box = $('#list'); if (!box) return;
     const rows = filtered();
     $('#count').textContent = st.loaded.students ? rows.length + '명' + (st.f.q ? ' · “' + st.f.q + '” 검색' : '') : '불러오는 중…';
-    if (!rows.length) { box.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? (st.students.length ? '조건에 맞는 학생이 없어요.' : '학생 데이터가 보이지 않아요. 편집자로 초대받은 계정인지 확인해 주세요.') : '')); return; }
+    if (!rows.length) { box.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? (st.students.length ? '조건에 맞는 학생이 없어요.' : '학생 데이터가 없어요. 관리자가 데이터를 가져오면 여기에 보여요.') : '')); return; }
     box.replaceChildren(...rows.map(s => {
       const r = resLabel(s);
       return h('button', { type: 'button', class: 'row' + (s.status === 'excluded' ? ' off' : ''), role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => goStudent(s.id) },
@@ -3060,39 +3081,84 @@ function nameCell(m, chips) {
     st.isOwner ? h('button', { class: 'link small rn-btn', type: 'button', title: '이름 변경 (소유자)', onclick: () => { st.renaming = m.id; update(); requestAnimationFrame(() => { const e = $('#rn-in'); if (e) { e.focus(); e.select(); } }); } }, '이름 변경') : null);
 }
 const TEMP_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
+/* 가입 요청 승인·거절: 관리자·경영진·소유자 (홈 알림과 계정 관리에서 같이 씀) */
+const acctState = m => { const own = m.id === st.ownerId || (m.id === st.uid && st.isOwner), out = isOut(m.id) && !own, ok = own || (st.approvedIds.has(m.id) && !out); return { own, out, ok, wait: !ok && !out }; };
+/* 명단을 고칠 때는 화면에 들고 있던 값이 아니라, 그 순간 서버에서 새로 읽은 명단 위에 고친다 (오래되거나 빈 화면 값으로 덮어쓰는 일을 막는다) */
+const aclWrite = (fn, msg) => write(async () => {
+  const off = () => Object.assign(new Error('offline'), { code: 'unavailable' });
+  if (!st.aclLive) throw off();
+  const d = await st.db.doc('admins/list').get();
+  if (!d.exists || (d.metadata && d.metadata.fromCache)) throw off();
+  return fn(d.data() || {});
+}, msg);
+const aclSave = (ch, msg) => aclWrite(v => st.db.doc('admins/list').update(Object.assign({ owner: v.owner || st.ownerId || (st.isOwner ? st.uid : null) }, ch)), msg);
+/* 승인·거절은 approved·out 두 칸만 고친다 (관리자도 할 수 있게 저장소 규칙이 이 두 칸만 허용) */
+const approveM = m => aclWrite(v => st.db.doc('admins/list').update({ approved: [...new Set([...(v.approved || []), m.id])], out: (v.out || []).filter(x => x !== m.id) }), m.name + ' 멘토를 승인했어요');
+const rejectM = m => aclWrite(v => st.db.doc('admins/list').update({ approved: (v.approved || []).filter(x => x !== m.id), out: [...new Set([...(v.out || []), m.id])] }), m.name + ' 멘토의 가입을 거절했어요');
+const waitList = () => isAdmin() ? st.mentorDocs.filter(m => acctState(m).wait).sort((a, b) => (a.joinedAt || '').localeCompare(b.joinedAt || '')) : [];
+function joinAlerts() {
+  return waitList().map(m => h('article', { class: 'nt alert' }, h('div', { class: 'nt-al' },
+    h('b', { class: 'tag a' }, '가입 요청'),
+    h('span', { class: 'nt-t' }, m.name + '님이 가입을 요청했어요', h('small', { class: 'num' }, [m.email, m.phone, (m.joinedAt || '').slice(5, 10).replace('-', '.')].filter(Boolean).join(' · '))),
+    h('button', { class: 'btn sm pri', type: 'button', onclick: () => approveM(m) }, '승인'),
+    confirmBtn('거절', () => rejectM(m)))));
+}
 function accounts() {
-  const owner = m => m.id === st.ownerId || (st.isOwner && m.id === st.uid), out = m => st.outIds.has(m.id) && !owner(m);
-  const top = m => owner(m) ? 0 : isAdminId(m.id) ? 1 : 2;
-  const all = st.mentorDocs.slice().sort((a, b) => out(a) - out(b) || top(a) - top(b) || (a.joinedAt || '').localeCompare(b.joinedAt || '') || (a.name || '').localeCompare(b.name || '', 'ko'));
-  /* 관리자 지정, 탈퇴, 임시 비밀번호는 모두 admins/list 한 칸에 있고 소유자 계정만 쓸 수 있다 */
-  const save = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ owner: st.uid, ids: [...st.adminIds], out: [...st.outIds], reset: st.resets }, ch)), msg);
-  const without = (set, id) => [...set].filter(v => v !== id), noReset = id => { const r = Object.assign({}, st.resets); delete r[id]; return r; };
-  const reset = async m => {
-    try {
-      const pw = Array.from(crypto.getRandomValues(new Uint8Array(10)), x => TEMP_ABC[x % TEMP_ABC.length]).join('');
-      const r = await newHash(pw);
-      if (await save({ reset: Object.assign({}, st.resets, { [m.id]: r }) })) { st.temp = { id: m.id, name: m.name, pw }; manage.update(); }
-    } catch { toast('임시 비밀번호를 만들지 못했어요'); }
+  const S = acctState, own = m => S(m).own, out = m => S(m).out, ok = m => S(m).ok, wait = m => S(m).wait;
+  /* 회원 목록: 소유자 → 경영진(경영진에게만) → 관리자 → 가입순, 탈퇴는 맨 아래 */
+  const top = m => own(m) ? 0 : isExec() && isExecId(m.id) ? 1 : isAdminId(m.id) ? 2 : 3;
+  const members = st.mentorDocs.filter(m => !wait(m)).sort((a, b) => out(a) - out(b) || top(a) - top(b) || (a.joinedAt || '').localeCompare(b.joinedAt || '') || (a.name || '').localeCompare(b.name || '', 'ko'));
+  const waits = waitList();
+  const save = aclSave, without = (set, id) => [...set].filter(v => v !== id);
+  /* 경영진 명단: 소유자는 넣고 빼기, 경영진은 넣기만 (저장소 규칙도 같음) */
+  const saveExecs = (ids, msg) => write(() => st.db.doc('admins/execs').set({ ids }), msg);
+  const execBtn = m => !ok(m) || own(m) ? null : isExecId(m.id) ?
+      (isExec() ? confirmBtn('경영진 해제', () => saveExecs(without(st.execIds, m.id), m.name + ' 멘토의 경영진 권한을 지웠어요')) : null) :
+      h('button', { class: 'btn sm', type: 'button', onclick: () => saveExecs([...st.execIds, m.id], m.name + ' 멘토를 경영진으로 등록했어요') }, '경영진 등록');
+  const acts = m => !isExec() || own(m) ? [] : out(m) ?
+    [h('button', { class: 'btn sm', type: 'button', onclick: () => save({ out: without(st.outIds, m.id), approved: [...new Set([...st.approvedIds, m.id])] }, m.name + ' 멘토를 복구했어요') }, '복구'),
+     confirmBtn('기록 삭제', async () => { if (await write(() => mref(m.id).delete(), m.name + ' 멘토 기록을 삭제했어요')) save({ out: without(st.outIds, m.id), approved: without(st.approvedIds, m.id), admins: without(st.adminIds, m.id) }); })] :
+    [h('button', { class: 'btn sm', type: 'button', onclick: () => { const on = st.adminIds.has(m.id); save({ admins: on ? without(st.adminIds, m.id) : [...st.adminIds, m.id] }, m.name + (on ? ' 멘토의 관리자 권한을 뺐어요' : ' 멘토를 관리자로 지정했어요')); } }, st.adminIds.has(m.id) ? '관리자 해제' : '관리자 지정'),
+     m.provider !== 'google' && m.email && confirmBtn('재설정 메일', async () => { try { await window.fbx.resetMail(m.email); toast(m.name + ' 멘토에게 비밀번호 재설정 메일을 보냈어요'); } catch (e) { fail(e); } }),
+     execBtn(m),
+     confirmBtn('탈퇴 처리', async () => { if (await save({ out: [...st.outIds, m.id], admins: without(st.adminIds, m.id), approved: without(st.approvedIds, m.id) }, m.name + ' 멘토를 탈퇴 처리했어요') && isExecId(m.id)) saveExecs(without(st.execIds, m.id)); })];
+  const head = (...xs) => h('thead', null, h('tr', null, xs.filter(Boolean).map(x => h('th', null, x))));
+  const cells = m => [h('td', { class: 'muted num' }, m.phone || ''), h('td', { class: 'muted' }, m.email || ''), h('td', { class: 'muted num' }, (m.joinedAt || '').slice(0, 10))];
+  const req = panel('가입 요청 ' + waits.length, null,
+    waits.length ? h('table', { class: 't' }, head('이름', '전화번호', '이메일', '요청일', isAdmin() && '처리'),
+      h('tbody', null, waits.map(m => h('tr', null, h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), chip('승인 대기', 'warn'), m.provider === 'google' && chip('구글'))), ...cells(m),
+        isAdmin() && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, h('button', { class: 'btn sm pri', type: 'button', onclick: () => approveM(m) }, '승인'), confirmBtn('거절', () => rejectM(m)))))))) :
+      h('div', { class: 'empty' }, '새 가입 요청이 없어요.'),
+    { body: waits.length ? 'flush' : '', foot: '승인해야 학생 정보를 볼 수 있어요. 거절한 계정은 회원 목록 맨 아래에 탈퇴로 남고, 경영진이 복구하거나 기록을 지울 수 있어요.' });
+  const list = panel('회원 목록 ' + members.filter(ok).length, null,
+    h('table', { class: 't' }, head('이름', '전화번호', '이메일', '가입일', isExec() && '관리'),
+      h('tbody', null, members.map(m => h('tr', null,
+        h('td', null, nameCell(m, [m.id === st.uid && chip('나'), own(m) ? chip('소유자', 'acc') : out(m) ? chip('탈퇴', 'bad') : [isExec() && isExecId(m.id) && chip('경영진', 'acc'), isAdminId(m.id) && chip('관리자', 'acc')], m.provider === 'google' && chip('구글')].flat())),
+        ...cells(m), isExec() && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m))))))),
+    { body: 'flush', foot: isExec() ? '소유자·경영진·관리자가 위에, 나머지는 가입한 순서예요. 탈퇴 처리한 계정은 로그인해도 아무것도 볼 수 없어요. 재설정 메일은 가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요. 경영진 표시는 경영진과 소유자에게만 보여요.' : '관리자 지정, 탈퇴 처리는 경영진과 소유자만 할 수 있어요.' });
+  return h('div', { class: 'stack' }, req, list);
+}
+function dataPanel() {
+  const imp = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    let obj; try { obj = JSON.parse(await f.text()); } catch { toast('파일을 읽지 못했어요'); return; }
+    if (!obj || obj.format !== 'illumine-export-1') { toast('이 사이트의 데이터 파일이 아니에요'); return; }
+    const n = Object.values(obj.collections || {}).reduce((a, c) => a + Object.keys(c || {}).length, 0);
+    const st2 = $('#imp-st'); st2.textContent = '가져오는 중… 0 / ' + n;
+    try { const done = await window.fbx.importData(obj, (a, b) => { st2.textContent = '가져오는 중… ' + a + ' / ' + b; }); toast(done + '건을 가져왔어요'); const x = $('#imp-st'); if (x) x.textContent = done + '건을 가져왔어요.'; }
+    catch (err) { st2.textContent = '가져오지 못했어요 (' + (err.code || '오류') + ')'; }
+    e.target.value = '';
   };
-  const pending = m => { const r = st.resets[m.id]; return !!r && (m.pwAt || '') < r.at; };
-  const acts = m => out(m) ?
-    [h('button', { class: 'btn sm', type: 'button', onclick: () => save({ out: without(st.outIds, m.id) }, m.name + ' 멘토를 복구했어요') }, '복구'),
-     confirmBtn('삭제', async () => { if (await write(() => mref(m.id).delete(), m.name + ' 계정 기록을 삭제했어요')) save({ out: without(st.outIds, m.id), ids: without(st.adminIds, m.id), reset: noReset(m.id) }); })] :
-    [!owner(m) && h('button', { class: 'btn sm', type: 'button', onclick: () => { const on = st.adminIds.has(m.id);
-        save({ ids: on ? without(st.adminIds, m.id) : [...st.adminIds, m.id] }, m.name + (on ? ' 멘토의 관리자 권한을 뺐어요' : ' 멘토를 관리자로 지정했어요')); } }, st.adminIds.has(m.id) ? '관리자 해제' : '관리자 지정'),
-     confirmBtn('비밀번호 재설정', () => reset(m)),
-     !owner(m) && confirmBtn('탈퇴 처리', () => save({ out: [...st.outIds, m.id], ids: without(st.adminIds, m.id), reset: noReset(m.id) }, m.name + ' 멘토를 탈퇴 처리했어요'))];
-  return panel('회원 목록 ' + all.filter(m => !out(m)).length, null, h('div', null,
-    st.temp && h('div', { class: 'temp' }, h('span', null, st.temp.name + ' 멘토 임시 비밀번호'), h('code', { class: 'num' }, st.temp.pw),
-      h('span', { class: 'muted small' }, '본인에게 전해 주세요. 닫으면 다시 볼 수 없어요.'), h('span', { class: 'sp' }),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => { st.temp = null; manage.update(); } }, '닫기')),
-    h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '전화번호'), h('th', null, '이메일'), h('th', null, '가입일'), st.isOwner && h('th', null, '관리'))),
-      h('tbody', null, all.map(m => h('tr', null,
-        h('td', null, nameCell(m, [m.id === st.uid && chip('나'), owner(m) ? chip('소유자', 'acc') : isAdminId(m.id) && !out(m) && chip('관리자', 'acc'), out(m) && chip('탈퇴', 'bad'), !out(m) && pending(m) && chip('임시 비밀번호 발급됨', 'warn')])),
-        h('td', { class: 'muted num' }, m.phone || ''), h('td', { class: 'muted' }, m.email || ''), h('td', { class: 'muted num' }, (m.joinedAt || '').slice(0, 10)),
-        st.isOwner && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m)))))))),
-    { body: 'flush', foot: st.isOwner ? '탈퇴 처리한 계정은 로그인할 수 없고 다시 가입할 수도 없어요. 삭제하면 그 계정으로 새로 가입할 수 있어요. 임시 비밀번호로 로그인하면 새 비밀번호를 정하게 돼요.' : '관리자 지정, 비밀번호 재설정, 탈퇴 처리는 소유자 계정에서만 할 수 있어요.' });
+  const exp = async () => {
+    try {
+      const o = await window.fbx.exportAll(), b = new Blob([JSON.stringify(o)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'b211-backup-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (err) { toast('백업하지 못했어요 (' + (err.code || '오류') + ')'); }
+  };
+  return panel('데이터 가져오기·백업', null, h('div', { class: 'stack' },
+    h('div', { class: 'bar' }, h('label', { class: 'btn' }, '이전용 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: imp })),
+      h('button', { class: 'btn', type: 'button', onclick: exp }, '전체 백업 내려받기'), h('span', { class: 'muted small', id: 'imp-st' }))),
+    { foot: '가져오기는 같은 이름의 문서를 덮어써요. 백업 파일에는 학생 개인정보가 들어 있으니 깃허브나 공개된 곳에 올리지 마세요. 경영진과 소유자에게만 보이는 칸이에요.' });
 }
 const manage = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page', id: 'mg' })); },
@@ -3146,7 +3212,7 @@ const manage = {
       qrv: () => qrvAdminPanel(),
       fbx: () => fbAdminPanel(),
       acc: () => [accounts(), st.isOwner ? greetPanel() : null,
-      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 이 앱에 편집 권한이 있는 계정에서만 보이고 고칠 수 있어요. 읽기 전용으로 초대받았거나 링크만 받은 사람에게는 명단이 비어 보여요. 멘토를 추가하려면 소유자가 오른쪽 위 공유 메뉴에서 편집자로 초대해 주세요.'))],
+      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 가입 요청 칸이나 홈 알림에서 승인해 주세요.'))],
       rank: () => [st.mgMentor ? classPanel(st.mgMentor) : null, h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')), tipRankPanel(), funAdminPanel()],
       data: () => [dataPanel()]
     };
@@ -3468,7 +3534,7 @@ const guide = {
 };
 
 /* ---------- 면접 복기 설문 ---------- */
-const SV_SITE = 'https://chan0park6602-dev.github.io/illuminestudy/';
+const SV_SITE = 'https://chan0park6602-dev.github.io/inseonggwan-b211/';
 const SV_URL = SV_SITE + '#s';
 const RS_URL = SV_SITE + '#r';
 const SV_Q = {
@@ -5111,7 +5177,7 @@ const lounge = {
     const box = $('#lg'); if (!box) return;
     if (!funOk()) { FUN.shell = false; box.replaceChildren(h('div', { class: 'empty' }, st.loaded.funAcl === undefined && signedIn() ? '불러오는 중…' : '볼 수 없는 페이지예요.')); return; }
     // 처음 한 번 자동 지정: 조민호·송지훈
-    if (funExec() && st.loaded.funAcl && st.funAcl === null && !FUN.seeded && st.mentorDocs.length) { FUN.seeded = true; const ids = st.mentorDocs.filter(m => ['조민호', '송지훈'].includes((m.name || '').replace(/\s/g, ''))).map(m => m.id); if (ids.length) write(() => st.db.doc('fun/acl').set({ ids }), null); }
+    if (funExec() && st.loaded.funAcl && st.funAcl === null && !FUN.seeded && st.mentorDocs.length) { FUN.seeded = true; const ids = st.mentorDocs.filter(m => [].includes((m.name || '').replace(/\s/g, ''))).map(m => m.id); if (ids.length) write(() => st.db.doc('fun/acl').set({ ids }), null); }
     if (!FUN.ready) { if (!FUN.tried) { funAssets(); box.replaceChildren(h('div', { class: 'empty' }, '게임을 준비하고 있어요…')); return; }
       box.replaceChildren(h('div', { class: 'empty' }, funExec() ? h('span', null, '게임 이미지가 아직 없어요. ', h('a', { class: 'link', href: '#manage', onclick: () => { st.mgSec = 'rank'; ls.set('mgSec', 'rank'); } }, '관리자 → 멘토 관리'), '의 휴게실 권한 칸에서 이미지 파일을 가져와 주세요.') : '게임 이미지가 아직 준비되지 않았어요.')); FUN.tried = false; return; }
     if (!FUN.shell) { FUN.shell = true;
@@ -5577,13 +5643,13 @@ function schedule() {
 document.addEventListener('focusout', () => setTimeout(() => { if (st.pending && !editing()) update(); }, 80));
 window.addEventListener('hashchange', route);
 
-function syncMe() { const m = myMentor(); st.me = m && !isOut(m.id) ? m.name : ''; showMe(); }
+function syncMe() { const m = myMentor(); st.me = m && approved() ? m.name : ''; showMe(); }
 function showMe() {
   if (typeof funNav === 'function') funNav();
   const ad = isAdmin();
-  $('#meName').textContent = st.me || '로그인 전'; $('#meAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#meRole').textContent = ad ? '관리자' : '멘토';
+  $('#meName').textContent = st.me || '로그인 전'; $('#meAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#meRole').textContent = typeof isExec === 'function' && isExec() && !st.isOwner ? '경영진' : ad ? '관리자' : '멘토';
   $('#adminLabel').hidden = !ad; $('#adminItem').hidden = !ad; $('#msAdmin').hidden = !ad;
-  $('#mmeName').textContent = st.me || '로그인 전'; $('#mmeAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#mmeRole').textContent = ad ? '관리자' : '멘토';
+  $('#mmeName').textContent = st.me || '로그인 전'; $('#mmeAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#mmeRole').textContent = typeof isExec === 'function' && isExec() && !st.isOwner ? '경영진' : ad ? '관리자' : '멘토';
 }
 $('#outBtn').addEventListener('click', signOut);
 $('#mmeOut').addEventListener('click', () => { $('#mme').open = false; signOut(); });
@@ -5601,43 +5667,70 @@ $('#gsearch').addEventListener('input', e => { st.mOpen = false; mview(); st.f.q
 $('#gsearch').addEventListener('keydown', e => { if (e.key === 'Enter') { const r = filtered(); if (r.length) { goStudent(r[0].id); e.target.blur(); } } });
 document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); $('#gsearch').focus(); } });
 
-async function boot() {
+let unsubs = [], dataOn = false;
+function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
+function resetData() {
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), qrev: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+}
+function boot() {
   showMe(); route();
-  const slow = setTimeout(() => note('데이터 저장소에 아직 연결하지 못했어요. 잠시 기다려 주세요.'), 10000);
-  let db = null; try { db = await (window.claude && window.claude.use('db')); } catch {}
-  if (!db) { clearTimeout(slow); note('이 화면에서는 저장소를 쓸 수 없어요. Claude에 로그인한 뒤, 초대받은 계정으로 열어 주세요.'); st.loaded.students = st.loaded.sessions = true; st.noDb = true; if (st.gateWait) route(); else update(); return; }
-  st.db = db;
-  const sub = (name, q, apply) => q.onSnapshot(snap => {
-    apply(snap); if (!snap.metadata.fromCache) { st.loaded[name] = true; clearTimeout(slow); note(''); } gateCheck(); schedule();
-  }, err => { st.loaded[name] = true; gateCheck(); clearTimeout(slow); note('데이터를 불러오지 못했어요 (' + ((err && err.code) || '오류') + '). 창을 닫았다가 다시 열어 주세요.'); });
-  const rows = snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-  sub('students', db.collection('students'), s => { st.students = rows(s).filter(x => x.name).sort((a, b) => a.name.localeCompare(b.name, 'ko')); });
-  sub('sessions', db.collection('sessions'), s => { st.sessions = rows(s).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '', 'ko')); });
-  sub('attendance', db.collection('attendance'), s => { st.att = new Map(rows(s).map(a => [a.id, a])); });
-  sub('questions', db.collection('questions'), s => { st.questions = rows(s); });
-  sub('qrev', db.collection('qrev'), s => { st.qrev = new Map(rows(s).map(x => [x.id, x])); });
-  sub('feedback', db.collection('feedback'), s => { st.feedback = rows(s); });
-  sub('sheets', db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
-  sub('notices', db.collection('notices'), s => { st.notices = rows(s); });
-  sub('transcripts', db.collection('transcripts'), s => { st.transcripts = rows(s); });
-  sub('funAcl', db.doc('fun/acl'), d => { st.funAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); });
-  sub('smkAcl', db.doc('fun/smk'), d => { st.smkAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); if (st.view === 'smoke') smoke.update(); });
-  sub('pairs', db.collection('pairs'), s => { st.pairs = rows(s); });
-  sub('guideDoc', db.doc('guide/main'), d => { st.guide = d.exists ? d.data() : null; });
-  sub('svResp', db.collection('surveyResponses'), s => { st.svResp = new Map(rows(s).map(x => [x.id, x])); });
-  sub('rsResp', db.collection('admitResults'), s => { st.rsResp = rows(s); });
-  sub('rsApply', db.collection('programApplies'), s => { st.rsApply = rows(s); });
-  sub('rsProg', db.doc('public/program'), d => { st.rsProg = d.exists ? d.data() || {} : {}; });
-  sub('hpCfg', db.doc('config/hp'), d => { st.hpCfg = d.exists ? d.data() || {} : {}; });
-  sub('hpAtt', db.collection('hpAtt'), s => { st.hpAtt = rows(s); });
-  sub('essays', db.collection('essays'), s => { st.essAll = new Map(s.docs.map(d => [d.id, d.data() || {}])); st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
-  sub('admins', db.doc('admins/list'), d => { const v = d.exists ? d.data() || {} : {}; st.adminIds = new Set(v.ids || []); st.outIds = new Set(v.out || []); st.resets = v.reset || {}; st.ownerId = v.owner || null; syncMe(); });
-  sub('mentors', db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); if (st.temp && st.view === 'manage') st.pending = false; });
-  sub('config', db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
-  sub('greet', db.doc('config/greet'), d => { st.greet = d.exists ? Object.assign({ all: '', by: {} }, d.data()) : { all: '', by: {} }; });
-  let u = null; try { u = await window.claude.use('user'); if (u) { st.uid = (await u.id()) || null; st.isOwner = (await u.isOwner()) === true; } } catch {}
-  st.authed = !!st.uid && ls.get('auth', '') === st.uid; st.uidDone = true; syncMe(); gateCheck(); schedule();
-  try { if (u && (await u.can('data.write')) === false) note('읽기 전용으로 열렸어요. 내용을 고치려면 소유자에게 편집 권한을 요청해 주세요.'); } catch {}
+  const start = () => {
+    const fbx = window.fbx; st.db = fbx.db;
+    const rows = snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    const sub = (name, q, apply) => { unsubs.push(q.onSnapshot(snap => { apply(snap); st.loaded[name] = true; note(''); gateCheck(); schedule(); },
+      err => { st.loaded[name] = true; gateCheck(); schedule(); if (err.code !== 'permission-denied') note('데이터를 불러오지 못했어요 (' + (err.code || '오류') + '). 새로고침해 주세요.'); })); };
+    const dataSubs = () => {
+      if (dataOn || !approved()) return; dataOn = true;
+      sub('students', st.db.collection('students'), s => { st.students = rows(s).filter(x => x.name).sort((a, b) => a.name.localeCompare(b.name, 'ko')); });
+      sub('sessions', st.db.collection('sessions'), s => { st.sessions = rows(s).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '', 'ko')); });
+      sub('attendance', st.db.collection('attendance'), s => { st.att = new Map(rows(s).map(a => [a.id, a])); });
+      sub('questions', st.db.collection('questions'), s => { st.questions = rows(s); });
+      sub('qrev', st.db.collection('qrev'), s => { st.qrev = new Map(rows(s).map(x => [x.id, x])); });
+      sub('feedback', st.db.collection('feedback'), s => { st.feedback = rows(s); });
+      sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
+      sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
+      sub('notices', st.db.collection('notices'), s => { st.notices = rows(s); });
+      sub('funAcl', st.db.doc('fun/acl'), d => { st.funAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); });
+      sub('smkAcl', st.db.doc('fun/smk'), d => { st.smkAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); if (st.view === 'smoke') smoke.update(); });
+      sub('pairs', st.db.collection('pairs'), s => { st.pairs = rows(s); });
+      sub('guideDoc', st.db.doc('guide/main'), d => { st.guide = d.exists ? d.data() : null; });
+      sub('svResp', st.db.collection('surveyResponses'), s => { st.svResp = new Map(rows(s).map(x => [x.id, x])); });
+      sub('rsResp', st.db.collection('admitResults'), s => { st.rsResp = rows(s); });
+      sub('rsApply', st.db.collection('programApplies'), s => { st.rsApply = rows(s); });
+      sub('rsProg', st.db.doc('public/program'), d => { st.rsProg = d.exists ? d.data() || {} : {}; });
+      sub('hpCfg', st.db.doc('config/hp'), d => { st.hpCfg = d.exists ? d.data() || {} : {}; });
+      sub('hpAtt', st.db.collection('hpAtt'), s => { st.hpAtt = rows(s); });
+      sub('essays', st.db.collection('essays'), s => { st.essAll = new Map(s.docs.map(d => [d.id, d.data() || {}])); st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
+      sub('mentors', st.db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); });
+      sub('config', st.db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
+      sub('greet', st.db.doc('config/greet'), d => { st.greet = d.exists ? Object.assign({ all: '', by: {} }, d.data()) : { all: '', by: {} }; });
+    };
+    fbx.onAuth(user => {
+      stopAll(); resetData(); st.loaded = {};
+      st.fbUser = user || null; st.uid = user ? user.uid : null; st.isOwner = fbx.isOwner(user); st.selfDoc = null;
+      st.approvedIds = new Set(); st.adminIds = new Set(); st.outIds = new Set(); st.execIds = new Set(); st.aclLive = false;
+      st.uidDone = true;
+      if (!user) { syncMe(); gateCheck(); update(); return; }
+      sub('self', st.db.doc('mentors/' + user.uid), d => { st.selfDoc = d.exists ? d.data() : null; syncMe(); });
+      sub('execs', st.db.doc('admins/execs'), d => { st.execIds = new Set(d.exists ? (d.data() || {}).ids || [] : []); showMe(); });
+      sub('admins', st.db.doc('admins/list'), d => {
+        /* 연결이 느리면 서버 답이 오기 전에 '문서 없음'인 빈 캐시 스냅샷이 먼저 온다. 이걸 진짜 명단으로 믿고 저장하면 승인 명단이 통째로 지워지므로 무시한다 */
+        const live = !(d.metadata && d.metadata.fromCache);
+        if (!live && !st.aclLive) return;
+        if (live) st.aclLive = true;
+        const v = d.exists ? d.data() || {} : {}; st.approvedIds = new Set(v.approved || []); st.adminIds = new Set(v.admins || []); st.outIds = new Set(v.out || []); st.ownerId = v.owner || null;
+        if (live && st.isOwner && (v.owner !== user.uid || !st.approvedIds.has(user.uid))) {
+          const ref = st.db.doc('admins/list'), ap = [...new Set([...(v.approved || []), user.uid])];
+          (d.exists ? ref.update({ owner: user.uid, approved: ap }) : ref.set({ owner: user.uid, approved: ap, admins: [], out: [] })).catch(() => {});
+        }
+        if (approved()) dataSubs(); else if (dataOn) { location.reload(); return; }
+        syncMe(); });
+      update();
+    });
+  };
+  if (window.fbx) start(); else window.addEventListener('fbx-ready', start, { once: true });
+  if (window.B211_UNSET) note('아직 Firebase에 연결하지 않았어요. config.js에 Firebase 연결 값을 넣어 주세요.');
+  else setTimeout(() => { if (!window.fbx) note('로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); }, 10000);
 }
 boot();
 })();
