@@ -26,7 +26,7 @@
   인성관B211 — 과목별 과외 운영 · 데이터 보관 · 수업 개발 사이트 (GitHub Pages + Firebase)
   편집 안내는 저장소의 NOTES.md에 있다. 요약:
   · 디자인: 아래 <style>의 :root 토큰(색 · 글꼴 · 둥글기)에서 바꾼다. 흰 바탕 · 검정 · 파랑 하나, 크게 둥근 면, 알약 모양 버튼.
-  · 기능: 맨 아래 <script> 하나. 구역은 주석으로 나뉜다(공통 부품, 로그인, 홈, 학생, 수업 일지, 자료실, 수업 개발, 관리자, 시작).
+  · 기능: 맨 아래 <script> 하나. 구역은 주석으로 나뉜다(공통 부품, 로그인, 홈, 학생, 수업 일지, 자료실, 수업 개발, 매출, 관리자, 시작).
   · 데이터: Firebase Firestore. fb.js가 만든 window.fbx로만 쓴다. 컬렉션을 늘리면 firestore.rules도 같이 고친다.
 -->
 <style>
@@ -142,6 +142,9 @@ table.t{width:100%;border-collapse:collapse}
 .t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .t tr:last-child td{border-bottom:0}
 .scroll-x{overflow-x:auto}
+.t .r{text-align:right;white-space:nowrap}
+.t.nw th,.t.nw td{white-space:nowrap}
+.t.nw .memo{white-space:normal;min-width:150px}
 
 /* 줄 목록 */
 .rows{display:flex;flex-direction:column;gap:6px}
@@ -221,6 +224,23 @@ table.t{width:100%;border-collapse:collapse}
 .att{display:grid;gap:6px}
 .att>div{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 6px 6px 14px;border-radius:99px;background:var(--surface)}
 
+/* ---------- 매출 ---------- */
+.tile b.won{font-size:clamp(20px,2.4vw,30px);line-height:1.5;white-space:nowrap}
+.mnav b{min-width:128px;text-align:center;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.mnav .btn{padding:0 14px}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;min-width:560px}
+.chart button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:212px;padding:6px 0;border:0;border-radius:var(--r-sm);background:none;color:var(--ink);cursor:pointer;min-width:0}
+.chart button:hover{background:var(--sel)}
+.chart .v{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chart .b{position:relative;flex:none;width:min(40px,70%);border-radius:8px 8px 3px 3px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.chart .b i{position:absolute;left:0;right:0;bottom:0;background:var(--acc)}
+.chart .k{font-size:12.5px;font-weight:600}
+.chart .k i{font-style:normal}
+.chart .now .k{color:var(--acc);font-weight:800}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.lg i{width:10px;height:10px;border-radius:3px;background:var(--acc)}
+.lg i.o{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+
 @media (max-width:1000px){
   .cols{grid-template-columns:1fr}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -250,6 +270,9 @@ table.t{width:100%;border-collapse:collapse}
   .gate{justify-content:center;padding:28px 18px 26vh}
   .gate::after{font-size:38vw;left:10px}
   .gbox{padding:28px 22px 24px}
+  .mnav b{min-width:112px;font-size:20px}
+  .chart{min-width:0;gap:2px}
+  .chart .v,.chart .k i{display:none}
 }
 </style>
 </head>
@@ -301,10 +324,11 @@ const linksView = list => (list || []).length ? h('div', { class: 'links' }, lis
 const st = {
   db: null, user: null, uid: null, isOwner: false, authKnown: false, loaded: {}, self: null,
   acl: { approved: new Set(), admins: new Set(), out: new Set(), owner: null }, aclLive: false,
-  members: [], students: [], lessons: [], materials: [], plans: [], records: [], subjects: [],
+  members: [], students: [], lessons: [], materials: [], plans: [], records: [], subjects: [], fees: [], payments: [],
   view: 'home', selStudent: ls.get('selStudent', null), showDetail: false, stTab: 'lessons',
   f: { sq: '', sStatus: 'active', lq: '', lSubject: '', lMine: false, mq: '', mSubject: '', mKind: '', pSubject: '' },
-  mgTab: 'members', note: ''
+  mgTab: 'members', note: '',
+  salesTab: 'month', salesMonth: today().slice(0, 7), salesYear: new Date().getFullYear(), salesFilter: 'all'
 };
 const approved = () => !!st.user && (st.isOwner || (st.acl.approved.has(st.uid) && !st.acl.out.has(st.uid)));
 const signedIn = () => approved() && !!st.self;
@@ -445,7 +469,7 @@ function studentForm(id) {
     h('div', { class: 'f' }, h('label', { class: 'f' }, '듣는 과목'), picks(d, 'subjects', st.subjects.map(x => [x, x]))),
     fld('메모', area(d, 'memo', 3, '성향, 목표, 주의할 점 등')),
     h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('span', { class: 'sp' }),
-      id ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (!confirm(s.name + ' 학생을 지울까요? 수업 기록은 남고, 학생 보관 자료는 함께 지워져요.')) return; if (await write(async () => { for (const r of st.records.filter(r => r.student === id)) await st.db.doc('records/' + r.id).delete(); await st.db.doc('students/' + id).delete(); }, '지웠어요')) { st.selStudent = null; st.showDetail = false; closeModal(); draw(); } } }, '학생 삭제') : null)));
+      id ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (!confirm(s.name + ' 학생을 지울까요? 수업 기록은 남고, 학생 보관 자료는 함께 지워져요.')) return; if (await write(async () => { for (const r of st.records.filter(r => r.student === id)) await st.db.doc('records/' + r.id).delete(); if (isAdmin() && st.fees.some(f => f.id === id)) await st.db.doc('fees/' + id).delete(); await st.db.doc('students/' + id).delete(); }, '지웠어요')) { st.selStudent = null; st.showDetail = false; closeModal(); draw(); } } }, '학생 삭제') : null)));
 }
 function recordForm(sid, id) {
   const r = id ? st.records.find(x => x.id === id) : null;
@@ -651,12 +675,185 @@ function vPlans() {
       xs.length ? xs.map(p => h('button', { class: 'pc', type: 'button', onclick: () => planView(p.id) }, h('div', { class: 'chips' }, p.subject && chip(p.subject, 'acc'), (p.comments || []).length ? chip('의견 ' + p.comments.length) : null), h('b', null, p.title), h('small', null, [p.target, mName(p.by), dStamp(p.updatedAt)].filter(Boolean).join(' · ')))) : h('div', { class: 'none' }, '비어 있어요')); })));
 }
 
+/* ---------- 매출 ---------- */
+/* fees/{학생 id}: 학생별 수업료(월 정액 또는 회당). payments/{YYYY-MM}_{학생 id}: 그 달 정산 기록.
+   정산 기록이 없거나 amount가 비어 있으면 수업료 설정과 수업 일지로 청구액을 자동 계산한다. 입금을 확인하면 그때 금액으로 굳는다. */
+const num = n => Math.round(n || 0).toLocaleString('ko-KR');
+const won = n => num(n) + '원';
+const toAmt = v => Math.max(0, Math.round(parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0));
+const curMonth = () => today().slice(0, 7);
+const addMonth = (m, d) => { const t = new Date(+m.slice(0, 4), +m.slice(5) - 1 + d, 1); return t.getFullYear() + '-' + pad(t.getMonth() + 1); };
+const mLabel = m => m.slice(0, 4) + '년 ' + (+m.slice(5)) + '월';
+const FEE = { month: '월 정액', lesson: '회당' };
+const METHODS = ['계좌이체', '현금', '카드', '기타'];
+const feeOf = id => st.fees.find(f => f.id === id);
+const feeText = f => f ? (f.type === 'lesson' ? '회당 ' : '월 ') + won(f.amount) : '미설정';
+const goMonth = m => { st.salesMonth = m; st.salesTab = 'month'; draw(); scrollTo(0, 0); };
+/* 달 → 학생 → 수업 횟수 */
+function lessonIndex() {
+  const ix = {};
+  st.lessons.forEach(l => {
+    const m = (l.date || '').slice(0, 7); if (m.length !== 7) return;
+    const box = ix[m] || (ix[m] = {});
+    (l.studentIds || []).forEach(sid => { const c = box[sid] || (box[sid] = { n: 0, absent: 0 }); c.n++; if ((l.attendance || {})[sid] === 'absent') c.absent++; });
+  });
+  return ix;
+}
+/* 그 달에 정산할 학생: 정산 기록이 있거나, 그 달 수업 일지에 있거나, (이번 달이면) 수강 중인 학생 */
+function bills(m, ix) {
+  const les = ix[m] || {}, ids = new Set();
+  st.payments.forEach(p => { if (p.month === m && p.student) ids.add(p.student); });
+  Object.keys(les).forEach(id => { if (stu(id)) ids.add(id); });
+  if (m === curMonth()) st.students.forEach(s => { if ((s.status || 'active') === 'active') ids.add(s.id); });
+  return [...ids].map(id => {
+    const s = stu(id), p = st.payments.find(x => x.id === m + '_' + id), f = feeOf(id), c = les[id] || { n: 0, absent: 0 };
+    const expect = f ? (f.type === 'lesson' ? (f.amount || 0) * (c.n - c.absent) : f.amount || 0) : 0;
+    return { id, s, p, f, n: c.n, absent: c.absent, expect, amount: p && p.amount != null ? p.amount : expect, paid: !!(p && p.paid), saved: !!p,
+      name: s ? s.name : (p && p.studentName) || '(삭제된 학생)', teacher: p && p.teacher != null ? p.teacher : (s && s.teacher) || '' };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+function sumBills(rows) {
+  const t = { billed: 0, got: 0, due: 0, nBill: 0, nPaid: 0, nDue: 0 };
+  rows.forEach(r => { if (r.paid) { t.billed += r.amount; t.got += r.amount; t.nBill++; t.nPaid++; } else if (r.amount > 0) { t.billed += r.amount; t.due += r.amount; t.nBill++; t.nDue++; } });
+  return t;
+}
+function savePay(m, r, patch, msg) {
+  const body = Object.assign({ amount: null, manual: false, paid: false, paidAt: '', method: '', memo: '' }, r.p || {}, patch,
+    { month: m, student: r.id, studentName: r.name, teacher: r.teacher || '', updatedAt: nowIso(), updatedBy: st.uid });
+  delete body.id;
+  return write(() => st.db.doc('payments/' + m + '_' + r.id).set(body), msg);
+}
+const payYes = (m, r, msg) => savePay(m, r, { paid: true, paidAt: today(), amount: r.amount }, msg);
+const payNo = (m, r, msg) => savePay(m, r, { paid: false, paidAt: '', method: '', amount: r.p && r.p.manual ? r.p.amount : null }, msg);
+const billChip = r => r.paid ? chip('입금 완료', 'ok') : r.amount > 0 ? chip('미입금', 'bad') : !r.f && !r.saved ? chip('수업료 미설정', 'warn') : chip('청구 없음');
+const tblx = (heads, rows) => h('div', { class: 'scroll-x' }, h('table', { class: 't nw' }, h('thead', null, h('tr', null, heads.map(x => Array.isArray(x) ? h('th', { class: 'r' }, x[0]) : h('th', null, x)))), h('tbody', null, rows)));
+const wonTile = (label, v, dark) => h('div', { class: 'tile' + (dark ? ' dark' : '') }, h('small', null, label), h('b', { class: 'num won' }, num(v), h('i', null, '원')));
+
+function feeForm(sid) {
+  const f = feeOf(sid), d = { type: (f && f.type) || 'month', amount: f ? String(f.amount || '') : '', memo: (f && f.memo) || '' };
+  const box = h('div', { class: 'stack', style: 'gap:8px' });
+  const drawType = () => box.replaceChildren(seg(d.type, Object.entries(FEE), v => { d.type = v; drawType(); }),
+    h('span', { class: 'muted small', style: 'font-weight:400' }, d.type === 'lesson' ? '그 달 수업 일지에 기록된 횟수(결석 제외) × 회당 금액으로 청구액을 계산해요.' : '수업 횟수와 상관없이 매달 같은 금액을 청구해요.'));
+  drawType();
+  const save = async () => {
+    const amount = toAmt(d.amount); if (!amount) { toast('금액을 입력해 주세요'); return; }
+    if (await write(() => st.db.doc('fees/' + sid).set({ type: d.type, amount, memo: d.memo.trim(), updatedAt: nowIso(), updatedBy: st.uid }), '수업료를 저장했어요')) closeModal();
+  };
+  openModal(sName(sid) + ' 학생 수업료', h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
+    h('div', { class: 'f' }, h('label', { class: 'f' }, '계산 방식'), box),
+    fld('금액 (원)', inp(d, 'amount', { type: 'number', ph: '예: 400000' })),
+    fld('메모', area(d, 'memo', 2, '예: 주 2회, 매달 5일 입금')),
+    h('div', { class: 'muted small' }, '이미 입금을 확인한 달의 금액은 바뀌지 않아요.'),
+    h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('span', { class: 'sp' }),
+      f ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('이 학생의 수업료 설정을 지울까요? 이미 입금을 확인한 기록은 남아요.') && await write(() => st.db.doc('fees/' + sid).delete(), '지웠어요')) closeModal(); } }, '설정 지우기') : null)));
+}
+function payForm(m, r) {
+  const p = r.p || {};
+  const d = { amount: r.amount ? String(r.amount) : '', paid: r.paid, paidAt: p.paidAt || '', method: p.method || '', memo: p.memo || '' };
+  const dateIn = inp(d, 'paidAt', { type: 'date' }), box = h('div');
+  const drawPaid = () => box.replaceChildren(seg(d.paid ? 'y' : 'n', [['n', '미입금', 'bad'], ['y', '입금 완료', 'ok']], v => { d.paid = v === 'y'; if (d.paid && !d.paidAt) { d.paidAt = today(); dateIn.value = d.paidAt; } drawPaid(); }));
+  drawPaid();
+  const save = async () => {
+    const amount = toAmt(d.amount), manual = amount !== r.expect;
+    if (await savePay(m, r, { amount: d.paid || manual ? amount : null, manual, paid: d.paid, paidAt: d.paid ? d.paidAt || today() : '', method: d.paid ? d.method : '', memo: d.memo.trim() }, '저장했어요')) closeModal();
+  };
+  openModal(r.name + ' · ' + mLabel(m) + ' 정산', h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
+    h('div', { class: 'chips' }, chip('수업 ' + r.n + '회' + (r.absent ? ' (결석 ' + r.absent + ')' : '')), chip('수업료 ' + feeText(r.f), 'acc'), chip('자동 계산 ' + won(r.expect))),
+    h('div', { class: 'grid2' }, fld('청구액 (원)', inp(d, 'amount', { type: 'number', ph: '0' })), h('div', { class: 'f' }, h('label', { class: 'f' }, '정산 상태'), box)),
+    h('div', { class: 'grid2' }, fld('입금일', dateIn), fld('입금 방법', sel(d, 'method', [['', '선택 안 함']].concat(METHODS.map(x => [x, x]))))),
+    fld('메모', area(d, 'memo', 2, '예: 2회분은 다음 달로 넘김')),
+    h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('span', { class: 'sp' }),
+      r.saved ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('이 달 정산 기록을 지우고 자동 계산으로 되돌릴까요? 입금 확인도 함께 지워져요.') && await write(() => st.db.doc('payments/' + m + '_' + r.id).delete(), '자동 계산으로 되돌렸어요')) closeModal(); } }, '기록 지우기') : null)), { noFocus: true });
+}
+function salesMonth(ix) {
+  const m = st.salesMonth, rows = bills(m, ix), t = sumBills(rows), flt = st.salesFilter;
+  const dueRows = rows.filter(r => !r.paid && r.amount > 0), unset = rows.filter(r => !r.f && !r.saved && r.s).length;
+  const list = flt === 'due' ? dueRows : flt === 'paid' ? rows.filter(r => r.paid) : rows;
+  const move = d => { st.salesMonth = addMonth(m, d); draw(); };
+  const payAll = async () => {
+    if (!confirm(mLabel(m) + ' 미입금 ' + dueRows.length + '명(' + won(t.due) + ')을 모두 오늘 날짜로 입금 확인할까요?')) return;
+    let n = 0; for (const r of dueRows) if (await payYes(m, r)) n++;
+    if (n) toast(n + '명의 입금을 확인했어요');
+  };
+  const B = (cls, label, fn) => h('button', { class: 'btn sm' + (cls ? ' ' + cls : ''), type: 'button', onclick: fn }, label);
+  const tr = r => h('tr', null,
+    h('td', null, r.s ? h('button', { class: 'link', type: 'button', onclick: () => goStudent(r.id) }, r.name) : h('b', { style: 'font-weight:600' }, r.name), r.p && r.p.memo ? h('div', { class: 'muted small memo' }, r.p.memo) : null),
+    h('td', { class: 'muted' }, r.teacher ? mName(r.teacher) : '-'),
+    h('td', { class: 'muted num', style: 'white-space:nowrap' }, r.n + '회' + (r.absent ? ' (결석 ' + r.absent + ')' : '')),
+    h('td', { class: 'r num' }, h('b', { style: 'font-weight:700' }, won(r.amount)), h('div', { class: 'muted small' }, r.p && r.p.manual ? '직접 고침' : r.f ? feeText(r.f) + (r.f.type === 'lesson' ? ' × ' + (r.n - r.absent) + '회' : '') : '')),
+    h('td', null, billChip(r)),
+    h('td', { class: 'muted num', style: 'white-space:nowrap' }, r.paid ? (dStamp(r.p.paidAt) || '-') + (r.p.method ? ' · ' + r.p.method : '') : '-'),
+    h('td', null, h('div', { class: 'bar', style: 'justify-content:flex-end;flex-wrap:nowrap' },
+      r.paid ? B('', '입금 취소', () => payNo(m, r, '입금 확인을 취소했어요')) : r.amount > 0 ? B('pri', '입금 확인', () => payYes(m, r, r.name + ' 학생 입금을 확인했어요')) : !r.f && r.s ? B('pri', '수업료 설정', () => feeForm(r.id)) : null,
+      B('', '고치기', () => payForm(m, r)))));
+  return [
+    h('div', { class: 'bar mnav' }, h('button', { class: 'btn', type: 'button', 'aria-label': '이전 달', onclick: () => move(-1) }, '‹'), h('b', { class: 'num' }, mLabel(m)), h('button', { class: 'btn', type: 'button', 'aria-label': '다음 달', onclick: () => move(1) }, '›'),
+      m !== curMonth() ? h('button', { class: 'btn', type: 'button', onclick: () => goMonth(curMonth()) }, '이번 달') : null),
+    h('div', { class: 'tiles' }, wonTile('청구액 · ' + t.nBill + '명', t.billed, true), wonTile('입금 완료 · ' + t.nPaid + '명', t.got), wonTile('미수금 · ' + t.nDue + '명', t.due),
+      h('div', { class: 'tile' }, h('small', null, '정산율'), h('b', { class: 'num' }, t.nBill ? Math.round(t.nPaid / t.nBill * 100) : '-', t.nBill ? h('i', null, '%') : null))),
+    panel('학생별 정산', dueRows.length > 1 ? h('button', { class: 'btn sm', type: 'button', onclick: payAll }, '미입금 ' + dueRows.length + '명 모두 입금 확인') : null, h('div', { class: 'stack' },
+      h('div', { class: 'bar' }, seg(flt, [['all', '전체 ' + rows.length], ['due', '미입금 ' + dueRows.length], ['paid', '입금 완료 ' + t.nPaid]], v => { st.salesFilter = v; draw(); }), h('span', { class: 'sp' }),
+        unset ? h('button', { class: 'link', type: 'button', onclick: () => { st.salesTab = 'fees'; draw(); } }, '수업료를 정하지 않은 학생 ' + unset + '명') : null),
+      list.length ? tblx(['학생', '담당', '수업', ['청구액'], '상태', '입금일', ''], list.map(tr))
+        : empty(rows.length ? '조건에 맞는 학생이 없어요' : '이 달에는 정산할 내역이 없어요', rows.length ? null : '그 달 수업 일지에 기록된 학생과, 이번 달에는 수강 중인 학생이 여기에 보여요.')))];
+}
+function salesStats(ix) {
+  const y = st.salesYear, cur = curMonth(), thisY = +cur.slice(0, 4);
+  const data = Array.from({ length: 12 }, (_, i) => { const m = y + '-' + pad(i + 1), rows = bills(m, ix); return { m, rows, t: sumBills(rows) }; });
+  const yt = { billed: 0, got: 0, due: 0, nBill: 0, nPaid: 0 }; data.forEach(x => Object.keys(yt).forEach(k => { yt[k] += x.t[k]; }));
+  const live = data.filter(x => x.t.got > 0).length, max = Math.max(1, ...data.map(x => x.t.billed));
+  const byT = {}; data.forEach(x => x.rows.forEach(r => { if (!r.paid && r.amount <= 0) return; const o = byT[r.teacher] || (byT[r.teacher] = { ids: new Set(), billed: 0, got: 0 }); o.ids.add(r.id); o.billed += r.amount; if (r.paid) o.got += r.amount; }));
+  const months = new Set(Object.keys(ix)); st.payments.forEach(p => { if (p.month) months.add(p.month); }); months.add(cur);
+  const dues = []; [...months].sort().reverse().forEach(m => bills(m, ix).forEach(r => { if (!r.paid && r.amount > 0) dues.push([m, r]); }));
+  const dueAll = dues.reduce((a, x) => a + x[1].amount, 0);
+  const move = d => { st.salesYear = y + d; draw(); };
+  const mBtn = m => h('button', { class: 'link', type: 'button', onclick: () => goMonth(m) }, (+m.slice(5)) + '월');
+  return [
+    h('div', { class: 'bar mnav' }, h('button', { class: 'btn', type: 'button', 'aria-label': '이전 해', onclick: () => move(-1) }, '‹'), h('b', { class: 'num' }, y + '년'), h('button', { class: 'btn', type: 'button', 'aria-label': '다음 해', onclick: () => move(1) }, '›'),
+      y !== thisY ? h('button', { class: 'btn', type: 'button', onclick: () => { st.salesYear = thisY; draw(); } }, '올해') : null),
+    h('div', { class: 'tiles' }, wonTile(y + '년 입금 합계', yt.got, true), wonTile(y + '년 청구 합계', yt.billed), wonTile('월평균 입금' + (live ? ' · ' + live + '개월 기준' : ''), live ? yt.got / live : 0), wonTile('전체 기간 미수금 · ' + dues.length + '건', dueAll)),
+    panel('월별 매출', h('span', { class: 'bar' }, h('span', { class: 'lg' }, h('i'), '입금'), h('span', { class: 'lg' }, h('i', { class: 'o' }), '미수')),
+      h('div', { class: 'scroll-x' }, h('div', { class: 'chart' }, data.map(x => h('button', { type: 'button', class: x.m === cur ? 'now' : '', title: mLabel(x.m) + ' · 청구 ' + won(x.t.billed) + ' · 입금 ' + won(x.t.got), onclick: () => goMonth(x.m) },
+        x.t.billed ? h('span', { class: 'v num' }, num(x.t.billed / 10000) + '만') : null,
+        h('span', { class: 'b', style: 'height:' + (x.t.billed ? Math.max(4, Math.round(x.t.billed / max * 150)) : 0) + 'px' }, h('i', { style: 'height:' + (x.t.billed ? x.t.got / x.t.billed * 100 : 0) + '%' })),
+        h('span', { class: 'k num' }, +x.m.slice(5), h('i', null, '월'))))))),
+    h('div', { class: 'cols' },
+      panel('월별 표', h('span', { class: 'muted small' }, '달을 누르면 그 달 정산으로 가요'), tblx(['월', ['청구'], ['입금'], ['미수'], ['정산']], data.map(x => h('tr', null,
+        h('td', null, mBtn(x.m)), h('td', { class: 'r num' + (x.t.nBill ? '' : ' muted') }, x.t.nBill ? won(x.t.billed) : '-'), h('td', { class: 'r num' + (x.t.nBill ? '' : ' muted') }, x.t.nBill ? won(x.t.got) : '-'), h('td', { class: 'r num', style: x.t.due ? 'color:var(--bad);font-weight:600' : 'color:var(--muted)' }, x.t.nBill ? won(x.t.due) : '-'), h('td', { class: 'r num muted' }, x.t.nBill ? x.t.nPaid + ' / ' + x.t.nBill + '명' : '-')))
+        .concat(h('tr', { style: 'font-weight:700' }, h('td', null, '합계'), h('td', { class: 'r num' }, won(yt.billed)), h('td', { class: 'r num' }, won(yt.got)), h('td', { class: 'r num' }, won(yt.due)), h('td', { class: 'r num' }, yt.nBill ? Math.round(yt.nPaid / yt.nBill * 100) + '%' : '-'))))),
+      h('div', { class: 'stack', style: 'gap:22px' },
+        panel('미수금 ' + dues.length + '건', h('span', { class: 'muted small num' }, won(dueAll)), dues.length ? tblx(['월', '학생', ['금액'], ''], dues.map(([m, r]) => h('tr', null,
+          h('td', { style: 'white-space:nowrap' }, h('button', { class: 'link num', type: 'button', onclick: () => goMonth(m) }, m.slice(2).replace('-', '.'))), h('td', null, r.name), h('td', { class: 'r num' }, won(r.amount)),
+          h('td', null, h('div', { class: 'bar', style: 'justify-content:flex-end' }, h('button', { class: 'btn sm pri', type: 'button', onclick: () => payYes(m, r, r.name + ' 학생 ' + mLabel(m) + ' 입금을 확인했어요') }, '입금 확인')))))) : h('div', { class: 'muted' }, '밀린 수업료가 없어요.')),
+        panel(y + '년 선생님별', null, Object.keys(byT).length ? tblx(['선생님', ['학생'], ['청구'], ['입금']], Object.entries(byT).sort((a, b) => b[1].billed - a[1].billed).map(([k, o]) => h('tr', null,
+          h('td', null, k ? mName(k) : '담당 미정'), h('td', { class: 'r num muted' }, o.ids.size + '명'), h('td', { class: 'r num' }, won(o.billed)), h('td', { class: 'r num' }, won(o.got))))) : h('div', { class: 'muted' }, '이 해에는 정산 내역이 없어요.'))))];
+}
+function salesFees() {
+  const ord = { active: 0, paused: 1, ended: 2 }, sts = s => s.status || 'active';
+  const list = st.students.slice().sort((a, b) => (ord[sts(a)] - ord[sts(b)]) || a.name.localeCompare(b.name, 'ko'));
+  const act = list.filter(s => sts(s) === 'active'), unset = act.filter(s => !feeOf(s.id)).length;
+  const fixed = act.reduce((a, s) => { const f = feeOf(s.id); return a + (f && f.type === 'month' ? f.amount || 0 : 0); }, 0);
+  return panel('수업료 설정', h('span', { class: 'muted small num' }, '수강 중 ' + act.length + '명 · 월 정액 합계 ' + won(fixed) + (unset ? ' · 미설정 ' + unset + '명' : '')),
+    list.length ? tblx(['학생', '상태', '담당', ['수업료'], '메모', ''], list.map(s => { const f = feeOf(s.id); return h('tr', null,
+      h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name)), h('td', null, chip(STATUS[sts(s)], sts(s) === 'active' ? 'ok' : '')), h('td', { class: 'muted' }, s.teacher ? mName(s.teacher) : '-'),
+      h('td', { class: 'r num', style: f ? 'font-weight:600' : 'color:var(--muted)' }, feeText(f)), h('td', { class: 'muted small' }, (f && f.memo) || ''),
+      h('td', null, h('div', { class: 'bar', style: 'justify-content:flex-end' }, h('button', { class: 'btn sm' + (f ? '' : ' pri'), type: 'button', onclick: () => feeForm(s.id) }, f ? '고치기' : '수업료 설정')))); }))
+      : empty('아직 등록한 학생이 없어요', '학생 화면에서 학생을 먼저 추가해 주세요.'));
+}
+function vSales() {
+  const ix = lessonIndex(), tab = st.salesTab;
+  return h('div', { class: 'page' },
+    h('div', { class: 'head' }, h('h1', null, '매출'), h('span', { class: 'sp' }), h('span', { class: 'muted small' }, '소유자와 관리자만 볼 수 있어요')),
+    seg(tab, [['month', '월별 정산'], ['stats', '통계'], ['fees', '수업료 설정']], v => { st.salesTab = v; draw(); }),
+    tab === 'stats' ? salesStats(ix) : tab === 'fees' ? salesFees() : salesMonth(ix));
+}
+
 /* ---------- 관리자 ---------- */
 const aclRef = () => st.db.doc('admins/list');
 const aclBody = () => ({ owner: st.acl.owner || st.uid, approved: [...st.acl.approved], admins: [...st.acl.admins], out: [...st.acl.out] });
 async function setAcl(fn, msg) { const b = aclBody(); fn(b); b.approved = [...new Set(b.approved)]; b.admins = [...new Set(b.admins)]; b.out = [...new Set(b.out)]; return write(() => aclRef().set(b), msg); }
 function downloadJson(name, obj) { const b = new Blob([JSON.stringify(obj)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-const BACKUP = ['students', 'lessons', 'materials', 'plans', 'records'];
+const BACKUP = ['students', 'lessons', 'materials', 'plans', 'records', 'fees', 'payments'];
 function vManage() {
   const tab = st.mgTab; let body;
   if (tab === 'members') {
@@ -695,28 +892,29 @@ function vManage() {
       stat.textContent = n + '건을 가져왔어요.'; toast(n + '건을 가져왔어요');
     };
     body = panel('데이터 백업', null, h('div', { class: 'stack' },
-      h('p', { class: 'muted', style: 'margin:0' }, '학생, 수업 일지, 자료, 수업안, 학생 보관 자료를 파일 하나로 내려받아요. 학생 개인정보가 들어 있으니 안전한 곳에만 두고, GitHub 저장소에는 올리지 마세요.'),
+      h('p', { class: 'muted', style: 'margin:0' }, '학생, 수업 일지, 자료, 수업안, 학생 보관 자료, 수업료 설정, 정산 기록을 파일 하나로 내려받아요. 학생 개인정보가 들어 있으니 안전한 곳에만 두고, GitHub 저장소에는 올리지 마세요.'),
       h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: exp }, '백업 파일 내려받기'),
         h('label', { class: 'btn' }, '백업 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) imp(f); } })), stat),
-      h('div', { class: 'muted small num' }, BACKUP.map(c => ({ students: '학생', lessons: '수업', materials: '자료', plans: '수업안', records: '보관 자료' })[c] + ' ' + st[c].length).join(' · '))));
+      h('div', { class: 'muted small num' }, BACKUP.map(c => ({ students: '학생', lessons: '수업', materials: '자료', plans: '수업안', records: '보관 자료', fees: '수업료 설정', payments: '정산' })[c] + ' ' + st[c].length).join(' · '))));
   }
   return h('div', { class: 'page' }, h('h1', null, '관리자'),
     seg(tab, [['members', '회원 관리'], ['subjects', '과목'], ['backup', '데이터 백업']], v => { st.mgTab = v; draw(); }), body);
 }
 
 /* ---------- 화면 전환 · 그리기 ---------- */
-const VIEWS = { home: ['홈', vHome], students: ['학생', vStudents], lessons: ['수업 일지', vLessons], materials: ['자료실', vMaterials], plans: ['수업 개발', vPlans], manage: ['관리자', vManage] };
+const VIEWS = { home: ['홈', vHome], students: ['학생', vStudents], lessons: ['수업 일지', vLessons], materials: ['자료실', vMaterials], plans: ['수업 개발', vPlans], sales: ['매출', vSales], manage: ['관리자', vManage] };
+const ADMIN_VIEWS = ['sales', 'manage']; /* 소유자와 관리자만 보는 화면 */
 let drawQ = 0;
 const schedule = () => { if (!drawQ) drawQ = requestAnimationFrame(() => { drawQ = 0; draw(); }); };
 function draw() {
   const app = $('#app');
   if (!signedIn()) { closeModal(); const a = document.activeElement, id = a && a.id; app.replaceChildren(h('div', { class: 'notice', id: 'notice', hidden: !st.note }, st.note), gate()); if (id && $('#' + id)) $('#' + id).focus(); return; }
-  let v = location.hash.slice(1) || 'home'; if (!VIEWS[v] || (v === 'manage' && !isAdmin())) v = 'home';
+  let v = location.hash.slice(1) || 'home'; if (!VIEWS[v] || (ADMIN_VIEWS.includes(v) && !isAdmin())) v = 'home';
   st.view = v;
   const a = document.activeElement, fid = a && a.id && !$('#modal').contains(a) ? a.id : '', pos = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
   app.replaceChildren(
     h('header', { class: 'nav' }, h('a', { class: 'logo', href: '#home', 'aria-label': '인성관B211 홈' }),
-      Object.entries(VIEWS).filter(([k]) => k !== 'manage' || isAdmin()).map(([k, [t]]) => h('a', { class: 'tab' + (k === 'manage' ? ' adm' : ''), href: '#' + k, 'aria-current': k === v ? 'page' : null }, t)),
+      Object.entries(VIEWS).filter(([k]) => !ADMIN_VIEWS.includes(k) || isAdmin()).map(([k, [t]]) => h('a', { class: 'tab' + (ADMIN_VIEWS.includes(k) ? ' adm' : ''), href: '#' + k, 'aria-current': k === v ? 'page' : null }, t)),
       h('div', { class: 'me' }, h('div', { class: 'mecard' }, h('span', { class: 'avatar' }, myName().slice(0, 1) || '?'), h('span', null, h('b', null, myName()), h('small', null, st.isOwner ? '소유자' : isAdmin() ? '관리자' : '선생님'))), h('button', { class: 'out', type: 'button', onclick: signOut }, '로그아웃'))),
     h('div', { class: 'notice', id: 'notice', hidden: !st.note }, st.note),
     h('main', null, VIEWS[v][1]()));
@@ -725,16 +923,16 @@ function draw() {
 addEventListener('hashchange', () => { closeModal(); st.showDetail = location.hash === '#students' && st.showDetail; draw(); scrollTo(0, 0); });
 
 /* ---------- 시작: 로그인 상태와 데이터 구독 ---------- */
-let unsubs = [], dataOn = false;
-function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
+let unsubs = [], dataOn = false, moneyOff = [];
+function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; moneyOff = []; }
 function boot() {
   draw();
   if (window.B211_UNSET) return;
   const start = () => {
     const fbx = window.fbx; st.db = fbx.db;
     const rows = snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    const sub = (name, q, apply) => { unsubs.push(q.onSnapshot(snap => { apply(snap); st.loaded[name] = true; note(''); schedule(); },
-      err => { st.loaded[name] = true; schedule(); if (err.code !== 'permission-denied') note('데이터를 불러오지 못했어요 (' + (err.code || '오류') + '). 새로고침해 주세요.'); })); };
+    const sub = (name, q, apply) => { const off = q.onSnapshot(snap => { apply(snap); st.loaded[name] = true; note(''); schedule(); },
+      err => { st.loaded[name] = true; schedule(); if (err.code !== 'permission-denied') note('데이터를 불러오지 못했어요 (' + (err.code || '오류') + '). 새로고침해 주세요.'); }); unsubs.push(off); return off; };
     const dataSubs = () => {
       if (dataOn || !approved()) return; dataOn = true;
       sub('members', st.db.collection('members'), s => { st.members = rows(s).filter(m => m.name).sort((a, b) => a.name.localeCompare(b.name, 'ko')); });
@@ -745,9 +943,15 @@ function boot() {
       sub('records', st.db.collection('records'), s => { st.records = rows(s); });
       sub('config', st.db.doc('config/main'), d => { st.subjects = d.exists ? ((d.data() || {}).subjects || []).filter(x => typeof x === 'string') : []; });
     };
+    /* 수업료와 정산은 소유자 · 관리자만 읽을 수 있다. 관리자로 지정되면 켜고, 해제되면 끄고 비운다 */
+    const moneySubs = () => {
+      const adm = approved() && (st.isOwner || st.acl.admins.has(st.uid));
+      if (adm && !moneyOff.length) moneyOff = [sub('fees', st.db.collection('fees'), s => { st.fees = rows(s); }), sub('payments', st.db.collection('payments'), s => { st.payments = rows(s); })];
+      else if (!adm && moneyOff.length) { moneyOff.forEach(f => { try { f(); } catch {} }); moneyOff = []; st.fees = []; st.payments = []; }
+    };
     fbx.onAuth(user => {
       stopAll(); st.loaded = {}; st.self = null; st.aclLive = false;
-      Object.assign(st, { members: [], students: [], lessons: [], materials: [], plans: [], records: [], subjects: [] });
+      Object.assign(st, { members: [], students: [], lessons: [], materials: [], plans: [], records: [], subjects: [], fees: [], payments: [] });
       st.acl = { approved: new Set(), admins: new Set(), out: new Set(), owner: null };
       st.user = user || null; st.uid = user ? user.uid : null; st.isOwner = fbx.isOwner(user); st.authKnown = true;
       if (!user) { draw(); return; }
@@ -763,7 +967,7 @@ function boot() {
           const ap = [...new Set([...(v.approved || []), user.uid])];
           (d.exists ? aclRef().update({ owner: user.uid, approved: ap }) : aclRef().set({ owner: user.uid, approved: ap, admins: [], out: [] })).catch(() => {});
         }
-        if (approved()) dataSubs(); else if (dataOn) location.reload();
+        if (approved()) { dataSubs(); moneySubs(); } else if (dataOn) location.reload();
       });
       draw();
     });
