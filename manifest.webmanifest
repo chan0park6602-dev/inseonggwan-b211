@@ -1,7 +1,7 @@
 {
   "name": "인성관B211",
   "short_name": "B211",
-  "description": "인성관B211 멘토 전용 사이트",
+  "description": "인성관B211 선생님 전용 사이트",
   "lang": "ko",
   "start_url": "./#dash",
   "scope": "./",
