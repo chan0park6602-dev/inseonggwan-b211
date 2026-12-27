@@ -1,8 +1,8 @@
 rules_version = '2';
-// 인성관B211 저장소 규칙 (Firebase 콘솔 > Firestore Database > 규칙에 붙여 넣는 내용)
+// 인성관B211 저장소 규칙 (Firebase 콘솔 > Firestore Database > 규칙에 붙여 넣고 "게시")
 // - 소유자: 아래 이메일의 구글 계정 (config.js의 ownerEmails와 같게)
-// - 멘토: 소유자·관리자가 승인한 계정(admins/list.approved). 탈퇴 처리(admins/list.out)되면 바로 막힘
-// - 학생 정보는 승인된 멘토만 읽고 쓴다. 학생이 로그인 없이 내는 설문·신청은 "새로 내기"만 된다
+// - 선생님: 소유자가 승인한 계정(admins/list.approved). 이용 중지(admins/list.out)되면 바로 막힘
+// - 학생 정보, 수업 기록, 자료는 승인된 선생님만 읽고 쓴다. 로그인 없이 볼 수 있는 것은 없다
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -18,62 +18,31 @@ service cloud.firestore {
         && !(request.auth.uid in acl().get('out', [])));
     }
     function admin() { return isOwner() || (member() && request.auth.uid in acl().get('admins', [])); }
-    function shortName() { return request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30; }
 
-    // 승인·관리자·탈퇴·경영진 명단: 로그인한 사람은 자기 상태를 알아야 하니 읽기만, 쓰기는 소유자만
+    // 승인·관리자·이용 중지 명단: 로그인한 사람은 자기 상태를 알아야 하니 읽기만, 쓰기는 소유자만
     match /admins/{id} {
       allow read: if signedIn();
       allow write: if isOwner();
     }
-    // 멘토 계정 정보: 본인은 처음 한 번 만들 수 있고 이후 이름은 못 바꿈. 소유자는 고치고 지울 수 있음
-    match /mentors/{uid} {
+    // 선생님 가입 정보: 본인이 처음 한 번 만든다. 이후 고치고 지우는 것은 소유자만
+    match /members/{uid} {
       allow read: if member() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'joinedAt', 'provider']) && shortName();
-      allow update: if isOwner() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'joinedAt', 'provider'])
-        && request.resource.data.name == resource.data.name);
-      allow delete: if isOwner();
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'joinedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30;
+      allow update, delete: if isOwner();
     }
-    // 설정: 승인된 멘토는 읽기, 관리자만 쓰기
+    // 설정(과목 목록): 선생님은 읽기, 관리자만 쓰기
     match /config/{id} {
       allow read: if member();
       allow write: if admin();
     }
-    // 학생에게 보이는 안내(합격 후 프로그램): 누구나 읽기, 관리자만 쓰기
-    match /public/{id} {
-      allow read: if true;
-      allow write: if admin();
-    }
-    // 학생이 로그인 없이 내는 것: 정해진 항목만 새로 낼 수 있고, 읽기·고치기·지우기는 승인된 멘토만
-    match /surveyResponses/{id} {
-      allow create: if member() || (request.resource.data.keys().hasOnly(['role', 'name', 'p4', 'answers', 'submittedAt']) && shortName());
-      allow read, update, delete: if member();
-    }
-    match /admitResults/{id} {
-      allow create: if member() || (request.resource.data.keys().hasOnly(['name', 'p4', 'result', 'submittedAt']) && shortName());
-      allow read, update, delete: if member();
-    }
-    match /programApplies/{id} {
-      allow create: if member() || (request.resource.data.keys().hasOnly(['name', 'p4', 'submittedAt']) && shortName());
-      allow read, update, delete: if member();
-    }
-    // 학생 정보와 운영 자료: 승인된 멘토만
-    match /students/{id}    { allow read, write: if member(); }
-    match /essays/{id}      { allow read, write: if member(); }
-    match /sessions/{id}    { allow read, write: if member(); }
-    match /attendance/{id}  { allow read, write: if member(); }
-    match /questions/{id}   { allow read, write: if member(); }
-    match /qrev/{id}        { allow read, write: if member(); }
-    match /feedback/{id}    { allow read, write: if member(); }
-    match /transcripts/{id} { allow read, write: if member(); }
-    match /sheets/{id}      { allow read, write: if member(); }
-    match /notices/{id}     { allow read, write: if member(); }
-    match /pairs/{id}       { allow read, write: if member(); }
-    match /guide/{id}       { allow read, write: if member(); }
-    match /hpAtt/{id}       { allow read, write: if member(); }
-    match /fun/{id}         { allow read, write: if member(); }
-    match /funScores/{id}   { allow read, write: if member(); }
-    match /funPacks/{id}    { allow read, write: if member(); }
+    // 학생, 수업 일지, 자료실, 수업안, 학생별 보관 자료: 승인된 선생님만
+    match /students/{id}  { allow read, write: if member(); }
+    match /lessons/{id}   { allow read, write: if member(); }
+    match /materials/{id} { allow read, write: if member(); }
+    match /plans/{id}     { allow read, write: if member(); }
+    match /records/{id}   { allow read, write: if member(); }
   }
 }

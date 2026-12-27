@@ -1,7 +1,7 @@
 /* 인성관B211 홈 화면 앱용 서비스 워커
    - 같은 사이트 파일만 다룸 (Firebase 로그인·데이터 요청은 건드리지 않음)
    - 항상 인터넷에서 최신 파일을 먼저 받고, 끊겼을 때만 마지막 저장본을 보여 줌 */
-const CACHE = 'b211-v1';
+const CACHE = 'b211-v2';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('b211-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
