@@ -1468,6 +1468,8 @@ async function register() {
   if (!name) return bad('name', '이름을 입력해 주세요');
   if (phone.replace(/\D/g, '').length < 9) return bad('phone', '전화번호를 확인해 주세요');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('email', '이메일 주소를 확인해 주세요');
+  /* 회원가입은 구글 계정(Gmail) 주소로만 받는다. 주소 형식만 확인하며, 구글 로그인으로 본인 확인을 하는 것은 아니다 */
+  if (!/@(gmail|googlemail)\.com$/.test(email)) return bad('email', '구글 계정(@gmail.com) 이메일로만 가입할 수 있어요');
   if (pw.length < 8) return bad('pw', '비밀번호는 8자 이상으로 정해 주세요');
   if (!pwSame()) return;
   if (!canAuth() || st.busy) return;
@@ -1556,11 +1558,11 @@ const home = {
       box.replaceChildren(panel('신규 멘토 회원가입', null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); register(); } },
         h('p', { class: 'muted', style: 'margin:0' }, '처음 들어온 멘토는 회원가입부터 해 주세요. 가입한 이름으로 출석 체크, 출제, 피드백 기록이 남습니다.'),
         h('div', { class: 'grid2' }, field('이름', inp('name', '예: 홍길동', 'text', 'name')), field('전화번호', inp('phone', '010-0000-0000', 'tel', 'tel'))),
-        field('이메일', inp('email', 'name@example.com', 'email', 'username')),
+        field('구글 계정 이메일', inp('email', 'name@gmail.com', 'email', 'username')),
         h('div', { class: 'grid2' }, field('비밀번호', inp('pw', '8자 이상', 'password', 'new-password')), field('비밀번호 재확인', inp('pw2', '한 번 더 입력', 'password', 'new-password'))),
         h('div', { id: 'j-pwmsg', class: 'pwmsg', role: 'alert' }),
         h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '회원가입'), h('button', { class: 'btn', type: 'button', onclick: go('login') }, '이미 가입했어요'))),
-        { foot: '운영진이 초대한 Claude 계정으로만 가입할 수 있어요. 가입한 이름은 작성자 이름으로 고정되니 실명으로 적어 주세요.' }));
+        { foot: '운영진이 초대한 Claude 계정에서, 구글 계정(@gmail.com) 이메일로만 가입할 수 있어요. 가입한 이름은 작성자 이름으로 고정되니 실명으로 적어 주세요.' }));
     }
     pwMsg();
   }
